@@ -1,82 +1,83 @@
-export class Coffee {
-  low = 0.56
-  high = 0.82
-  level = 0
-  pouring = false
-  draining = false
-  constructor(workload: number, choice: number) {
-    this.fillMs = 2600 * workload + choice * 200
-  }
-  fillMs: number
-  get ready() {
-    return this.level >= this.low && this.level <= this.high
-  }
-  advance(ms: number) {
-    if (this.draining) {
-      this.level = Math.max(.28, this.level - ms / 900)
-      if (this.level <= .28) this.draining = false
-    } else if (this.pouring) {
-      this.level = Math.min(1, this.level + ms / this.fillMs)
-      if (this.level >= 1) {
-        this.pouring = false
-        this.draining = true
-      }
-    }
-  }
+export const timing = {
+  request: 2400,
+  command: 1000,
+  play: 10000,
+  success: 1050,
+  warning: 1650
 }
 
-export class Run {
+export interface Job {
+  advance(ms: number): void
+  release(cancel: boolean): boolean
+}
+
+type Phase = 'request' | 'command' | 'play' | 'result' | 'end'
+
+export class Run<T extends Job> {
+  phase: Phase = 'request'
   jobs = 0
   strikes = 0
-  phase: 'desk'|'command'|'play'|'result'|'end' = 'desk'
   won = false
-  since: number
-  last: number
-  start: number
-  coffee = new Coffee(1,0)
-  private random: () => number
+  job: T
+  readonly start: number
+  private since: number
+  private last: number
+  private makeJob: () => T
 
-  constructor(now: number, random = Math.random) {
-    this.start = this.last = this.since = now
-    this.random = random
+  constructor(now: number, makeJob: () => T) {
+    this.start = this.since = this.last = now
+    this.makeJob = makeJob
+    this.job = makeJob()
   }
+
   get elapsed() { return this.last - this.since }
-  finish(ok: boolean) {
-    this.coffee.pouring = false
-    this.won = ok
-    if (ok) this.jobs++
-    else this.strikes++
+  get employed() { return this.last - this.start }
+  get remaining() { return Math.max(0, timing.play - this.elapsed) }
+
+  private enter(phase: Phase) {
+    this.phase = phase
     this.since = this.last
-    this.phase = this.strikes === 3 ? 'end' : 'result'
   }
-  tick(now: number) {
+
+  private finish(won: boolean) {
+    this.won = won
+    if (won) this.jobs++
+    else this.strikes++
+    this.enter(this.strikes === 3 ? 'end' : 'result')
+  }
+
+  // Each new phase starts when shown. A slow frame during the reveal
+  // must never borrow time from the playable window.
+  tick(now: number, skipRequest = false) {
     if (this.phase === 'end') return
     const delta = now - this.last
+    const remaining = this.remaining
     this.last = now
-    if (this.phase === 'play') {
-      if (this.elapsed >= 10000) this.finish(false)
-      else this.coffee.advance(delta)
-      return
-    }
-    if (this.phase === 'result' && this.elapsed >= 500) {
-      this.phase = 'desk'
-      this.since += 500
-    }
-    if (this.phase === 'desk' && this.elapsed >= 800) {
-      this.phase = 'command'
-      this.since += 800
-    }
-    if (this.phase === 'command' && this.elapsed >= 600) {
-      this.phase = 'play'
-      this.since = now
-      this.coffee = new Coffee(1,this.random())
+    switch (this.phase) {
+      case 'request':
+        if (skipRequest || this.elapsed >= timing.request) this.enter('command')
+        break
+      case 'command':
+        if (this.elapsed >= timing.command) this.enter('play')
+        break
+      case 'play':
+        this.job.advance(Math.min(delta, remaining))
+        if (this.remaining <= 0) {
+          this.job.release(true)
+          this.finish(false)
+        }
+        break
+      case 'result':
+        if (this.elapsed >= (this.won ? timing.success : timing.warning)) {
+          this.job = this.makeJob()
+          this.enter('request')
+        }
     }
   }
+
   release(now: number, cancel = false) {
+    if (this.phase !== 'play') return
     this.tick(now)
-    const cup = this.coffee
-    if (this.phase !== 'play' || !cup.pouring) return
-    cup.pouring = false
-    if (!cancel && cup.ready) this.finish(true)
+    if (this.phase === 'play' && this.job.release(cancel)) this.finish(true)
   }
 }

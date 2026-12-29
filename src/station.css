@@ -1,0 +1,107 @@
+#clock-in:disabled {
+  cursor: wait;
+  filter: grayscale(0.7);
+}
+
+#load-error {
+  position: absolute;
+  bottom: 17%;
+  inset-inline: 4%;
+  padding: 3cqw;
+  background: #250b45;
+  color: white;
+  text-align: center;
+  font-size: 3cqw;
+}
+
+#station {
+  position: relative;
+  width: min(100vw, 56.25vh);
+  width: min(100vw, 56.25dvh);
+  aspect-ratio: 9 / 16;
+  container-type: inline-size;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#machine, #station canvas, #dismissal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#machine {
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+#controls button {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  touch-action: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#controls button:focus-visible, #retry:focus-visible {
+  outline: 1cqw solid #ffef24;
+  outline-offset: 1cqw;
+}
+
+#dismissal {
+  background: #160f38ad;
+}
+
+#dismissal article {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 6%;
+  right: 6%;
+  padding: 7cqw 5cqw;
+  background: #fffdf1;
+  box-shadow: 0 0 0 1.4cqw currentColor, 0 4cqw #150b39;
+  font-size: 3.4cqw;
+  line-height: 1.65;
+}
+
+#dismissal header {
+  border-bottom: 0.8cqw solid;
+  padding-bottom: 3cqw;
+  font-size: 4cqw;
+}
+
+#dismissal h1 {
+  font-size: 7cqw;
+  color: #b6284b;
+  text-align: center;
+}
+
+#dismissal dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2cqw;
+  margin: 6cqw 0;
+  padding: 3cqw;
+  background: #e5e3f0;
+}
+
+#dismissal dd {
+  margin: 0;
+  text-align: right;
+}
+
+#retry {
+  background: #ffe520;
+  color: inherit;
+  width: 100%;
+  border: 1cqw solid;
+  box-shadow: inset 0 -1.5cqw #f69c00, 0 1cqw currentColor;
+  font: 4.6cqw/1.5 "Press Start 2P", monospace;
+  cursor: pointer;
+  padding: 3cqw 6cqw;
+}

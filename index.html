@@ -10,7 +10,8 @@
     <img id="room" alt="A smiling intern seated behind an office desk.">
     <div id="menu">
       <img id="title" alt="Intern, Effective Immediately">
-      <button id="clock-in" type="button">
+      <p id="load-error" role="alert" hidden>Could not load the game.</p>
+      <button id="clock-in" type="button" disabled>
         <svg viewBox="0 0 62 16" aria-hidden="true" shape-rendering="crispEdges">
           <path fill="#250b45" d="M3 0h56v1h1v1h1v1h1v10h-1v1h-1v1h-1v1H3v-1H2v-1H1v-1H0V3h1V2h1V1h1Z"/>
           <path fill="#f39400" d="M3 1h56v1h1v1h1v10h-1v1h-1v1H3v-1H2v-1H1V3h1V2h1Z"/>
@@ -26,6 +27,27 @@
       <p id="speech" tabindex="-1">You're the intern? <strong>Coffee.</strong></p>
     </div>
   </main>
+  <section id="station" aria-label="Fill the cup" hidden>
+    <img id="machine" alt="">
+    <canvas width="720" height="1280" aria-hidden="true"></canvas>
+    <div id="controls" hidden>
+      <button id="pour" aria-label="Pour coffee"></button>
+      <button id="siphon" aria-label="Siphon coffee"></button>
+    </div>
+    <div id="dismissal" hidden>
+      <article>
+        <header>COMPANY CO.</header>
+        <h1>TERMINATED</h1>
+        <p>Your employment has been terminated effective immediately.</p>
+        <p>Unauthorized distribution of decaffeinated beverages.</p>
+        <dl>
+          <dt>Jobs completed</dt><dd id="score"></dd>
+          <dt>Time employed</dt><dd id="duration"></dd>
+        </dl>
+        <button id="retry">REAPPLY FOR INTERNSHIP</button>
+      </article>
+    </div>
+  </section>
   <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

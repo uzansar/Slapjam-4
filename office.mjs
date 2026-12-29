@@ -4,6 +4,21 @@ import assert from 'node:assert/strict'
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const url = process.argv[2] ?? 'http://localhost:5184/'
+  const loading = await browser.newPage()
+  const gate = Promise.withResolvers()
+  await loading.route('**/art/coffee.png', async route => {
+    await gate.promise
+    await route.abort()
+  }, { times: 1 })
+  await loading.goto(url, { waitUntil: 'domcontentloaded' })
+  assert.ok(await loading.locator('#clock-in').isDisabled())
+  gate.resolve()
+  await loading.getByRole('alert').waitFor()
+  await loading.getByRole('button', { name: 'RELOAD' }).click()
+  await loading.getByRole('button', { name: 'CLOCK IN', disabled: false }).waitFor()
+  await loading.close()
+  console.log('Slow loading, failed loading and reload passed')
+
   for (const [width, height, input] of [
     [390, 844, 'touch'], [320, 568, 'Enter'], [1280, 720, 'Space'], [414, 896, 'mouse']
   ]) {
