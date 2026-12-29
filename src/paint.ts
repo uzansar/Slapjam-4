@@ -1,3 +1,5 @@
+import type { Folders, Signal, Hamster } from './assignments'
+import { drawFolders, drawSignal, drawHamster } from './assignment-art'
 import type { Phone } from './phone'
 import { drawPhone } from './phone-art'
 import type { Run } from './game'
@@ -183,7 +185,7 @@ function stars(t: number) {
   }
 }
 
-function hud(run: Run<Coffee | Forms | Phone>) {
+function hud(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamster>) {
   // Stopwatch
   const seconds = run.phase === 'result' ? (run.won ? null : 0) : Math.ceil(run.remaining / 1000)
   const accent = seconds === null ? '#64ff93' : seconds <= 3 ? '#ff5261' : gold
@@ -245,11 +247,14 @@ function taskBanner(y: number, height: number) {
   pill(6, y + 2, 168, height - 4, 4, '#413a78')
 }
 
-export function draw(run: Run<Coffee | Forms | Phone>) {
+export function draw(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamster>) {
   ctx.clearRect(0, 0, 180, 320)
   if (run.phase === 'end') return
   const job = run.job
-  if (job.kind === 'phone') drawPhone(job, run.elapsed)
+  if (job.kind === 'folders') drawFolders(job)
+  else if (job.kind === 'signal') drawSignal(job, run.elapsed)
+  else if (job.kind === 'hamster') drawHamster(job, run.elapsed)
+  else if (job.kind === 'phone') drawPhone(job, run.elapsed)
   else if (job.kind === 'forms') {
     drawForms(job, run.elapsed, run.phase === 'play')
   } else {
@@ -259,7 +264,12 @@ export function draw(run: Run<Coffee | Forms | Phone>) {
   }
   hud(run)
   if (run.phase === 'command') {
-    if (job.kind === 'phone') {
+    if (job.kind === 'folders' || job.kind === 'signal' || job.kind === 'hamster') {
+      const [first, second] = { folders: ['FILE THE','FOLDERS!'], signal: ['FIX THE','SIGNAL!'], hamster: ['CATCH THE','HAMSTER!'] }[job.kind]
+      taskBanner(101,66)
+      headline(first,118,17)
+      headline(second,147,19)
+    } else if (job.kind === 'phone') {
       taskBanner(101, 66)
       headline('CONNECT', 118, 19)
       headline('THE PHONE!', 147, 15)

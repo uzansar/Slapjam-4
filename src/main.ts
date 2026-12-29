@@ -1,10 +1,11 @@
+import { Deck, Folders, Signal, Hamster, labels } from './assignments'
 import { Phone } from './phone'
 import { board } from './phone-art'
 import '@fontsource/press-start-2p/latin.css'
 import './office.css'
 import './station.css'
 import { Coffee, type Action } from './coffee'
-import { Forms, swipeDistance } from './forms'
+import { Forms, memos, swipeDistance } from './forms'
 import { sheet, stamp } from './forms-art'
 import { Run } from './game'
 import { draw, buttons } from './paint'
@@ -18,22 +19,32 @@ const retry = get('retry')
 const clockIn = get('clock-in') as HTMLButtonElement
 
 for (const [id, asset] of Object.entries({
-  room: 'office', title: 'title', manager: 'manager', it: 'it', machine: 'coffee', paperwork: 'paperwork'
+  room: 'office', title: 'title', manager: 'manager', it: 'it', scientist: 'scientist', machine: 'coffee', paperwork: 'paperwork'
 })) {
   const image = get(id) as HTMLImageElement
   image.src = './art/' + asset + '.png'
 }
 
 type Control = Action | 'stamp' | 'sheet'
-let run: Run<Coffee | Forms | Phone> | undefined
+type Assignment = Coffee | Forms | Phone | Folders | Signal | Hamster
+const briefs = {
+  coffee: ['manager', "You're the intern?", 'Coffee.', 'Fill the cup', 'Unauthorized distribution of decaffeinated beverages.'],
+  forms: ['manager','Please review','these forms.', 'Stamp the forms', 'We have received your resignation in triplicate.'],
+  phone: ['it',"I'm IT. I think.",'Fix the phone?', 'Connect the phone', 'Your position has been disconnected.'],
+  folders: ['manager','You know our','filing system, right?', 'File the folders', 'Your employment has been filed under Past Tense.'],
+  signal: ['it','It worked','yesterday.', 'Fix the signal', 'Your contract is experiencing technical difficulties.'],
+  hamster: ['scientist','Who signed','this?', 'Catch the hamster', 'Your position has been filled by the hamster.']
+}
+let run: Run<Assignment> | undefined
 let owner: number | string | null = null
 let frame = 0
 
-function requestJob(job: Coffee | Forms | Phone) {
+function requestJob(job: Assignment) {
   const forms = job.kind === 'forms'
   const phone = job.kind === 'phone'
-  get('manager').hidden = phone
-  get('it').hidden = !phone
+  const [speaker, first, second, title] = briefs[job.kind]
+  for (const id of ['manager','it','scientist']) get(id).hidden = speaker !== id
+  get('surface').hidden = forms || phone || job.kind === 'coffee'
   const grid = get('grid')
   grid.hidden = !phone
   grid.replaceChildren()
@@ -64,14 +75,15 @@ function requestJob(job: Coffee | Forms | Phone) {
     })
   }
   station.dataset.job = job.kind
-  station.setAttribute('aria-label', phone ? 'Connect the phone' : forms ? 'Stamp the forms' : 'Fill the cup')
-  get('machine').hidden = get('pour').hidden = get('siphon').hidden = forms || phone
-  get('paperwork').hidden = !forms && !phone
+  station.setAttribute('aria-label', title)
+  get('machine').hidden = get('pour').hidden = get('siphon').hidden = job.kind !== 'coffee'
+  get('paperwork').hidden = job.kind === 'coffee'
   get('stamp').hidden = get('sheet').hidden = !forms
   const speech = get('speech')
   const emphasis = document.createElement('strong')
-  emphasis.textContent = phone ? 'Fix the phone?' : forms ? 'these forms.' : 'Coffee.'
-  speech.replaceChildren(phone ? "I'm IT. I think. " : forms ? 'Please review ' : "You're the intern? ", emphasis)
+  emphasis.textContent = second
+  emphasis.style.fontSize = second.length > 17 ? '3.8cqw' : ''
+  speech.replaceChildren(first, emphasis)
   speech.focus({ preventScroll: true })
 }
 
@@ -86,16 +98,17 @@ function render() {
     controls.hidden = phase !== 'play'
     get('dismissal').hidden = phase !== 'end'
     if (phase === 'request') requestJob(run.job)
+
     if (phase === 'end') {
-      get('reason').textContent = run.job.kind === 'phone'
-        ? 'Your position has been disconnected.'
-        : run.job.kind === 'forms'
-        ? 'We have received your resignation in triplicate.'
-        : 'Unauthorized distribution of decaffeinated beverages.'
+      get('reason').textContent = briefs[run.job.kind][4]
       get('score').textContent = String(run.score)
       get('duration').textContent = Math.floor(run.employed / 1000) + 's'
       retry.focus({ preventScroll: true })
     }
+  }
+  if (!introSeen && run.job.kind === 'forms' && run.job.approved) {
+    introSeen = true
+    try { localStorage.setItem('company.hamster', 'seen') } catch {}
   }
   if (!station.hidden) draw(run)
 }
@@ -107,16 +120,30 @@ function update() {
   if (run.phase !== 'end') frame = requestAnimationFrame(update)
 }
 
+let introSeen = false
+try { introSeen = localStorage.getItem('company.hamster') === 'seen' } catch {}
+
 function start() {
   cancelAnimationFrame(frame)
   get('menu').hidden = true
   request.hidden = false
   const variant = Math.floor(Math.random() * 3)
-  run = new Run(performance.now(), index => {
-    const repeat = Math.floor(index / 3)
-    if (index % 3 === 0) return new Coffee(1, repeat)
-    if (index % 3 === 1) return new Forms(repeat)
-    return new Phone(Math.min(3 + repeat, 5), (variant + repeat) % 3)
+  const papers = new Deck(memos.length)
+  const files = new Deck(labels.length)
+  run = new Run<Assignment>(performance.now(), index => {
+    const repeat = Math.floor(index / 6)
+    const tier = Math.min(repeat, 3)
+    switch (index % 6) {
+      case 0: return new Coffee(1, repeat)
+      case 1: {
+        const order = papers.draw(Math.min(4 + repeat*2,10), introSeen ? undefined : 0)
+        return new Forms(repeat, order)
+      }
+      case 2: return new Phone([3,4,4,5][tier], (variant + repeat) % 3, tier === 2)
+      case 3: return new Folders(files.draw(5 + 2*tier))
+      case 4: return new Signal(tier)
+      default: return new Hamster(tier)
+    }
   })
   update()
 }
@@ -223,3 +250,31 @@ window.addEventListener('keyup', e => release(e.code, false))
 station.oncontextmenu = e => e.preventDefault()
 window.onblur = () => release(owner, true)
 document.onvisibilitychange = () => { if (document.hidden) release(owner, true) }
+
+// Continuous controls share the same logical canvas coordinates and deadline.
+const surface = get('surface')
+function interact(e: PointerEvent, down: boolean) {
+  if (!run || run.phase !== 'play' || (down ? owner !== null : owner !== e.pointerId)) return
+  const job = run.job
+  if (job.kind !== 'folders' && job.kind !== 'signal' && job.kind !== 'hamster') return
+  const now = performance.now()
+  run.tick(now)
+  if (run.phase !== 'play') return render()
+  const bounds = station.getBoundingClientRect()
+  const x = (e.clientX-bounds.left)*180/bounds.width
+  const y = (e.clientY-bounds.top)*320/bounds.height
+  if (down) {
+    if (!job.press(x,y)) return
+    owner = e.pointerId
+    surface.setPointerCapture(e.pointerId)
+  } else job.move(x,y)
+  if (job.kind === 'hamster' || (job.kind === 'signal' && job.dials.every(d => d.locked))) {
+    owner = null
+    run.release(now)
+  }
+  render()
+}
+surface.onpointerdown = e => { if (e.button === 0) interact(e,true) }
+surface.onpointermove = e => interact(e,false)
+surface.onpointerup = e => { interact(e,false); release(e.pointerId,false) }
+surface.onpointercancel = surface.onlostpointercapture = e => release(e.pointerId,true)

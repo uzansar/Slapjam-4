@@ -1,3 +1,4 @@
+import { Deck, Folders, Signal, Hamster } from './src/assignments.ts'
 import { Phone } from './src/phone.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -173,17 +174,58 @@ test('only the last swipe scores, and release at zero loses even after approval'
   }
 })
 
-test('all nine switchboards start broken and can be repaired', () => {
-  for (const size of [3,4,5]) for (const variant of [0,1,2]) {
-    const phone = new Phone(size, variant)
-    assert.ok(phone.tiles.every(Boolean))
-    const twice = [[2,0,0],[3,3,0],[4,4,4]][size-3][variant]
-    for (const cell of [...phone.tiles.keys(), twice]) {
-      assert.equal(phone.connected, false)
-      phone.press(cell)
-      phone.release(false)
+test('all 12 phone layouts accept a partial route with every cell turnable', () => {
+  const routes = [
+    ['ESES','SEES','ESSE'],
+    ['ESESES','SEESSE','EESWSEES'],
+    ['ESSEENESSS','SSEENEESSS','EEESWSSESE']
+  ]
+  for (const tier of [0,1,2,3]) for (const variant of [0,1,2]) {
+    const size = [3,4,4,5][tier]
+    const job = new Phone(size,variant,tier === 2)
+    const cells = [0]
+    for (const dir of routes[size-3][variant]) cells.push(cells.at(-1)+({E:1,S:size,W:-1,N:-size})[dir])
+    assert.ok(job.tiles.every(Boolean))
+    const count = [3,4,6,7][tier]
+    for (let i=0;i<count;i++) {
+      assert.equal(job.connected,false)
+      job.press(cells[Math.floor((i+.5)*cells.length/count)])
+      job.release(false)
     }
-    assert.equal(phone.connected, true)
-    assert.equal(phone.lit.size, size * size)
+    assert.equal(job.connected,true)
+    assert.ok(job.lit.size < size*size)
   }
+})
+
+test('no repeat in a stack, including across reshuffles', () => {
+  const deck = new Deck(24)
+  const first = deck.draw(4,0)
+  assert.equal(first[0],0)
+  assert.equal(new Set([...first,...deck.draw(6),...deck.draw(8)]).size,18)
+  for(let i=0;i<10;i++) assert.equal(new Set(deck.draw(10)).size,10)
+})
+
+test('a folder returns after a wrong drop', () => {
+  const f = new Folders([0,1,2,3,4],()=>0)
+  f.press(30,260)
+  f.move(48,90)
+  assert.equal(f.release(false),false)
+  assert.equal(f.queue.length,2)
+})
+test('turn locks and cannot be undone', () => {
+  const s = new Signal(0,()=>0)
+  s.press(69,252)
+  s.move(49,232)
+  assert.ok(s.dials[0].locked)
+  s.release(false)
+  assert.equal(s.press(49,252),false)
+})
+test('hamster returns on another shelf after a miss', () => {
+  const h = new Hamster(0,()=>0)
+  h.press(80,80)
+  assert.equal(h.release(false),false)
+  h.advance(3150)
+  assert.equal(h.row,1)
+  h.press(90,h.y)
+  assert.ok(h.release(false))
 })

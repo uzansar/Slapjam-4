@@ -1,0 +1,163 @@
+import type { Job } from './game'
+
+export class Deck {
+  private cards: number[] = []
+  private count: number
+  private rng: () => number
+
+  constructor(count: number, rng = Math.random) {
+    this.count = count
+    this.rng = rng
+  }
+
+  draw(count: number, first?: number) {
+    const picked: number[] = []
+    while (picked.length < count) {
+      if (!this.cards.length) {
+        this.cards = Array.from({length: this.count}, (_, i) => i)
+        for (let i = this.count - 1; i > 0; i--) {
+          const j = Math.floor(this.rng() * (i + 1))
+          const temp = this.cards[i]
+          this.cards[i] = this.cards[j]
+          this.cards[j] = temp
+        }
+      }
+      const i = !picked.length && first !== undefined
+        ? this.cards.indexOf(first) : this.cards.findIndex(card => !picked.includes(card))
+      picked.push(this.cards.splice(i, 1)[0])
+    }
+    return picked
+  }
+}
+
+export const labels = [
+  'Employee Clones','Hamster Expenses','Do Not File','Legal Incidents','Illegal Incidents',
+  'Missing Employees','Future Lawsuits','Past Futures','Spare CEOs','Unpaid Ghosts',
+  'Lost Time','Void Warranty','Alien Visas','Printer Alibis','Roof Lasers','Secret Secrets',
+  'Public Secrets','Moon Receipts','Chair Permits','Emergency Cake','Lab Apologies',
+  'Extra Mondays','Exit Interviews','Files To Delete'
+]
+
+export function drawer(x: number, y: number) {
+  return x < 5 || x > 175 || y < 60 || y > 212 ? -1 : Number(x >= 90) + 2 * Number(y >= 136)
+}
+
+type Folder = { name: string, color: number }
+export class Folders implements Job {
+  readonly kind = 'folders'
+  slots: (Folder | undefined)[]
+  queue: Folder[]
+  active = -1
+  x = 0
+  y = 0
+  constructor(names: number[], rng = Math.random) {
+    const colors = new Deck(4,rng)
+    this.queue = names.map(id => ({name: labels[id], color: colors.draw(1)[0]}))
+    this.slots = this.queue.splice(0, 3)
+  }
+  advance() {}
+  press(x: number, y: number) {
+    const i = Math.floor(x / 60)
+    if (y < 229 || y > 308 || !this.slots[i]) return false
+    this.active = i
+    this.move(x, y)
+    return true
+  }
+  move(x: number, y: number) { this.x = x; this.y = y }
+  release(cancel: boolean) {
+    const i = this.active
+    this.active = -1
+    if (!cancel && this.slots[i]?.color === drawer(this.x, this.y)) this.slots[i] = this.queue.shift()
+    return this.slots.every(slot => !slot)
+  }
+}
+
+export class Signal implements Job {
+  readonly kind = 'signal'
+  dials: {x: number, y: number, value: number, goal: number, locked: boolean}[]
+  active = -1
+  private lastX = 0
+  private lastY = 0
+  private mode = ''
+  constructor(tier: number, rng = Math.random) {
+    const count = [2,2,3,4][tier]
+    this.dials = Array.from({length: count}, (_, i) => {
+      const sign = rng() < 0.5 ? 1 : -1
+      const goal = (rng() - 0.5) * 1.2
+      return { x: (i + 0.5) * 164 / count + 8, y: 252,
+        goal, value: goal + sign * (tier ? 1.65 : 1.05), locked: false }
+    })
+  }
+  advance() {}
+  press(x: number, y: number) {
+    this.active = this.dials.findIndex(d => !d.locked && Math.abs(d.x-x) < 82/this.dials.length && Math.abs(d.y-y) < 32)
+    this.lastX = x
+    this.lastY = y
+    this.mode = ''
+    return this.active >= 0
+  }
+  move(x: number, y: number) {
+    const d = this.dials[this.active]
+    if (!d || d.locked) return
+    const dx = x-this.lastX, dy = y-this.lastY
+    if (this.mode === 'slide' && Math.abs(dy) > Math.abs(dx)*1.4 &&
+        Math.hypot(x-d.x,y-d.y) > 9) this.mode = 'turn'
+    if (!this.mode) {
+      if (Math.hypot(dx,dy) < 1) return
+      this.mode = Math.abs(dx) >= Math.abs(dy)*1.5 || Math.hypot(this.lastX-d.x,this.lastY-d.y)<6 ? 'slide' : 'turn'
+    }
+    const angle = Math.atan2(y-d.y,x-d.x) - Math.atan2(this.lastY-d.y,this.lastX-d.x)
+    const delta = this.mode === 'slide' ? dx/22 : Math.atan2(Math.sin(angle),Math.cos(angle))
+    this.lastX = x
+    this.lastY = y
+    const before = d.value - d.goal
+    d.value = Math.max(-2.45,Math.min(2.45,d.value + delta))
+    if (Math.abs(d.value-d.goal) <= 0.22 || before*(d.value-d.goal) <= 0) {
+      d.value = d.goal
+      d.locked = true
+    }
+  }
+  release(cancel: boolean) {
+    this.active = -1
+    return !cancel && this.dials.every(d => d.locked)
+  }
+}
+
+export class Hamster implements Job {
+  readonly kind = 'hamster'
+  rows: number
+  crossing: number
+  row: number
+  direction: number
+  elapsed = 0
+  caught = false
+  miss?: {x:number,y:number,ms:number}
+  private rng: () => number
+  constructor(tier: number, rng = Math.random) {
+    this.rows = [2,3,4,4][tier]
+    this.crossing = [2100,1800,1600,1400][tier]
+    this.rng = rng
+    this.row = Math.floor(rng()*this.rows)
+    this.direction = rng() < 0.5 ? 1 : -1
+  }
+  get x() { return 90 + this.direction * (this.elapsed/this.crossing - 0.5)*208 }
+  shelf(i: number) { return 293 - (this.rows-1-i)*224/this.rows }
+  get y() { return this.shelf(this.row)-16 }
+  advance(ms: number) {
+    this.elapsed += ms
+    if (this.miss && (this.miss.ms -= ms) <= 0) this.miss = undefined
+    while (this.elapsed >= this.crossing) {
+      this.elapsed -= this.crossing
+      this.row = (this.row + 1 + Math.floor(this.rng()*(this.rows-1))) % this.rows
+      this.direction = this.rng() < 0.5 ? 1 : -1
+    }
+  }
+  press(x: number,y: number) {
+    if (this.miss) return false
+    this.caught = Math.abs(x-this.x)<=25 && Math.abs(y-this.y)<=23
+    if (!this.caught) this.miss = {x,y,ms:230}
+    return true
+  }
+  move() {}
+  release(cancel: boolean) { return this.caught && !cancel }
+}

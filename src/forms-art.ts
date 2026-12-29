@@ -4,18 +4,7 @@ import type { Forms } from './forms'
 export const sheet = { x: 21, y: 56, w: 138, h: 164 }
 export const stamp = { x: 32, y: 246, w: 116, h: 54 }
 
-const memos = [
-  ['LAB ACCESS', 'Let the hamster', 'roam free.', '#ffad43'],
-  ['PURCHASING', 'Buy a desktop', 'black hole.', '#ad8fff'],
-  ['ENGINEERING', 'Cool reactor', 'with desk fan.', '#ff7776'],
-  ['OFFICE SUPPLY', 'Print on', 'cheese slices.', '#ffdc34'],
-  ['FACILITIES', 'Store waste in', 'the break room.', '#59e1ba'],
-  ['CATERING', 'Feed the thing', 'in accounting.', '#ff8bbd'],
-  ['TELECOM', 'Route calls', 'via pigeon.', '#ffad43'],
-  ['SECURITY', 'Issue keys to', 'all raccoons.', '#ad8fff'],
-  ['PAYROLL', 'Pay wages in', 'paper clips.', '#59e1ba'],
-  ['IT SUPPORT', 'Restart the', 'entire moon.', '#ff7776']
-] as const
+import { memos } from './forms'
 
 function documentFace(index: number) {
   const [department, first, second, color] = memos[index % memos.length]
@@ -95,12 +84,12 @@ export function drawForms(view: Forms, time: number, playing: boolean) {
       rect(x, y + i * 2, w, h)
       rect(x + 2, y + i * 2 + 2, w - 4, h - 3, '#e7d8c5')
     }
-    if (dx || dy) documentFace(index + 1)
+    if (dx || dy) documentFace(view.order[index + 1])
   }
   ctx.save()
   ctx.translate(dx, dy)
   rect(x + 3, y + 4, w, h, '#54194544')
-  documentFace(index)
+  documentFace(view.order[index])
   if (approved) impression(playing ? stampAge : 200)
   ctx.restore()
   stampButton(pressed)
