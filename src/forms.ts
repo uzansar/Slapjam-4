@@ -15,7 +15,7 @@ export class Forms implements Job {
   approvedAt = 0
 
   constructor(repeat: number) {
-    this.remaining = Math.min(4 + repeat, 6)
+    this.remaining = Math.min(4 + repeat * 2, 10)
   }
 
   advance(ms: number) {

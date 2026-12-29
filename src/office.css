@@ -105,6 +105,7 @@ canvas {
     var(--mug-left) var(--mug-top), var(--mug-left) var(--desk-line), 0 var(--desk-line));
 }
 
+#it { top: 27%; right: 1.8%; width: 37%; }
 #manager {
   top: var(--manager-top);
   right: var(--manager-right);

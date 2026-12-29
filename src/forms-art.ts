@@ -10,7 +10,11 @@ const memos = [
   ['ENGINEERING', 'Cool reactor', 'with desk fan.', '#ff7776'],
   ['OFFICE SUPPLY', 'Print on', 'cheese slices.', '#ffdc34'],
   ['FACILITIES', 'Store waste in', 'the break room.', '#59e1ba'],
-  ['CATERING', 'Feed the thing', 'in accounting.', '#ff8bbd']
+  ['CATERING', 'Feed the thing', 'in accounting.', '#ff8bbd'],
+  ['TELECOM', 'Route calls', 'via pigeon.', '#ffad43'],
+  ['SECURITY', 'Issue keys to', 'all raccoons.', '#ad8fff'],
+  ['PAYROLL', 'Pay wages in', 'paper clips.', '#59e1ba'],
+  ['IT SUPPORT', 'Restart the', 'entire moon.', '#ff7776']
 ] as const
 
 function documentFace(index: number) {
@@ -86,10 +90,10 @@ export function drawForms(view: Forms, time: number, playing: boolean) {
   const { x, y, w, h } = sheet
   const stack = remaining - (dx || dy ? 1 : 0)
   if (stack > 0) {
-    rect(x + 3, y + 5, w, h + (stack - 1) * 4, '#54194566')
+    rect(x + 3, y + 5, w, h + (stack - 1) * 2, '#54194566')
     for (let i = stack - 1; i > 0; i--) {
-      rect(x, y + i * 4, w, h)
-      rect(x + 2, y + i * 4 + 2, w - 4, h - 4, '#e7d8c5')
+      rect(x, y + i * 2, w, h)
+      rect(x + 2, y + i * 2 + 2, w - 4, h - 3, '#e7d8c5')
     }
     if (dx || dy) documentFace(index + 1)
   }

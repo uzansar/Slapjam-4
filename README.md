@@ -6,23 +6,24 @@ A portrait browser game for [Slapjam #4](https://itch.io/jam/slapjam-ai-4). Ten 
 
 ![Approved office, coffee station and tired intern concept](docs/references/Office-v1.png)
 
-## Play the two assignments
+## Play the three assignments
 
 Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 5184 --strictPort` and open [the office](http://localhost:5184/).
 
 1. CLOCK IN unlocks when the artwork and font are ready. Read the manager’s request or tap anywhere to skip it.
 2. When FILL THE CUP! clears, you have ten seconds. Hold the coral droplet to pour or the blue spiral to pull coffee back up. Release either while the surface is inside the striped band. Short pours stay in the cup.
 3. For STAMP THE FORMS!, tap APPROVE and swipe the stamped sheet in any direction. Repeat until the stack is gone. With a keyboard, press Space or Enter to stamp, then use an arrow key to file the sheet.
-4. Each completed job earns one point. Only timeouts count against you. The third timeout ends employment. Choose REAPPLY FOR INTERNSHIP to start a fresh run.
+4. CONNECT THE PHONE! Tap cable tiles to rotate clockwise. Carry the yellow signal from the left jack to the right.
+5. Each completed job earns one point. Only timeouts count against you. The third timeout ends employment. Choose REAPPLY FOR INTERNSHIP to start a fresh run.
 
-Use touch or mouse, or Tab to a button and hold Space or Enter. The desk and manager request return between jobs.
+Use touch or mouse, or Tab to a button and hold Space or Enter. The desk and coworker request return between jobs.
 
 ## Checks and build
 
 - `npm test` checks the timer, release boundaries, cancellation, fill limits, scoring and HR sequence.
-- With Chrome installed and the dev server running, `node office.mjs` checks loading, retry, layout and activation. `node phone.mjs` exercises the full loop with touch and mouse at 390×844 and 320×568. Browser checks save screenshots in `test-results/` and accept a server URL as their first argument.
+- With Chrome installed and the dev server running, `node office.mjs` checks loading, retry, layout and activation. `node phone.mjs` exercises the full loop with touch and mouse at 720×1280. Browser checks save screenshots in `test-results/` and accept a server URL as their first argument.
 - `npm run build` type-checks and builds into `dist/` with relative paths. Use `npm run preview` to serve that build locally.
 
-Run timing and HR live in `src/game.ts`. The task rules live in `src/coffee.ts` and `src/forms.ts`. The desk papers and green stamp are drawn in `src/forms-art.ts`. Tune the mug and coffee controls in `src/paint.ts`. The office uses the placement variables in `src/office.css`.
+Run timing and HR live in `src/game.ts`. The task rules live in `src/coffee.ts`, `src/forms.ts` and `src/phone.ts`. The desk papers and green stamp are drawn in `src/forms-art.ts`. Tune the mug and coffee controls in `src/paint.ts`. The office uses the placement variables in `src/office.css`.
 
 Press Start 2P is bundled locally under the [SIL Open Font License](public/font-license.txt).

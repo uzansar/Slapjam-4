@@ -1,3 +1,5 @@
+import type { Phone } from './phone'
+import { drawPhone } from './phone-art'
 import type { Run } from './game'
 import type { Coffee } from './coffee'
 import type { Forms } from './forms'
@@ -181,7 +183,7 @@ function stars(t: number) {
   }
 }
 
-function hud(run: Run<Coffee | Forms>) {
+function hud(run: Run<Coffee | Forms | Phone>) {
   // Stopwatch
   const seconds = run.phase === 'result' ? (run.won ? null : 0) : Math.ceil(run.remaining / 1000)
   const accent = seconds === null ? '#64ff93' : seconds <= 3 ? '#ff5261' : gold
@@ -237,17 +239,18 @@ function hud(run: Run<Coffee | Forms>) {
 const praise = ['GREAT!', 'NICE!', 'WELL DONE!', 'AMAZING!']
 
 // Keep the command and feedback distinct from the memo text beneath them.
-function formsBanner(y: number, height: number) {
+function taskBanner(y: number, height: number) {
   pill(4, y + 3, 172, height, 5, '#29133655')
   pill(4, y, 172, height, 5, ink)
   pill(6, y + 2, 168, height - 4, 4, '#413a78')
 }
 
-export function draw(run: Run<Coffee | Forms>) {
+export function draw(run: Run<Coffee | Forms | Phone>) {
   ctx.clearRect(0, 0, 180, 320)
   if (run.phase === 'end') return
   const job = run.job
-  if (job.kind === 'forms') {
+  if (job.kind === 'phone') drawPhone(job, run.elapsed)
+  else if (job.kind === 'forms') {
     drawForms(job, run.elapsed, run.phase === 'play')
   } else {
     liquid(job, run.elapsed)
@@ -256,8 +259,12 @@ export function draw(run: Run<Coffee | Forms>) {
   }
   hud(run)
   if (run.phase === 'command') {
-    if (job.kind === 'forms') {
-      formsBanner(101, 66)
+    if (job.kind === 'phone') {
+      taskBanner(101, 66)
+      headline('CONNECT', 118, 19)
+      headline('THE PHONE!', 147, 15)
+    } else if (job.kind === 'forms') {
+      taskBanner(101, 66)
       headline('STAMP THE', 118, 18)
       headline('FORMS!', 147, 23)
     } else {
@@ -281,7 +288,7 @@ export function draw(run: Run<Coffee | Forms>) {
         star(44, 156, 3)
       }
     } else {
-      if (job.kind === 'forms') formsBanner(52, 60)
+      if (job.kind !== 'coffee') taskBanner(52, 60)
       headline(run.strikes === 1 ? 'VERBAL' : 'FINAL WRITTEN', 68, run.strikes === 1 ? 16 : 12, '#ff8590')
       headline('WARNING!', 95, 18)
     }

@@ -1,3 +1,5 @@
+import { Phone } from './phone'
+import { board } from './phone-art'
 import '@fontsource/press-start-2p/latin.css'
 import './office.css'
 import './station.css'
@@ -16,27 +18,60 @@ const retry = get('retry')
 const clockIn = get('clock-in') as HTMLButtonElement
 
 for (const [id, asset] of Object.entries({
-  room: 'office', title: 'title', manager: 'manager', machine: 'coffee', paperwork: 'paperwork'
+  room: 'office', title: 'title', manager: 'manager', it: 'it', machine: 'coffee', paperwork: 'paperwork'
 })) {
   const image = get(id) as HTMLImageElement
   image.src = './art/' + asset + '.png'
 }
 
 type Control = Action | 'stamp' | 'sheet'
-let run: Run<Coffee | Forms> | undefined
+let run: Run<Coffee | Forms | Phone> | undefined
 let owner: number | string | null = null
 let frame = 0
 
-function requestJob(job: Coffee | Forms) {
+function requestJob(job: Coffee | Forms | Phone) {
   const forms = job.kind === 'forms'
+  const phone = job.kind === 'phone'
+  get('manager').hidden = phone
+  get('it').hidden = !phone
+  const grid = get('grid')
+  grid.hidden = !phone
+  grid.replaceChildren()
+  if (phone) {
+    const step = board.width / job.size
+    job.tiles.forEach((mask, cell) => {
+      if (!mask) return
+      const button = document.createElement('button')
+      const row = Math.floor(cell / job.size), col = cell % job.size
+      button.setAttribute('aria-label', 'Rotate row ' + (row + 1) + ' column ' + (col + 1))
+      button.dataset.cell = String(cell)
+      Object.assign(button.style, {
+        left: (board.x + col * step) / 180 * 100 + '%',
+        top: (board.y + row * step) / 320 * 100 + '%',
+        width: step / 180 * 100 + '%', height: step / 320 * 100 + '%'
+      })
+      button.onclick = () => {
+        if (run?.phase !== 'play' || run.job !== job) return
+        const now = performance.now()
+        run.tick(now)
+        if (run.phase === 'play') {
+          job.press(cell)
+          run.release(now)
+        }
+        render()
+      }
+      grid.append(button)
+    })
+  }
   station.dataset.job = job.kind
-  station.setAttribute('aria-label', forms ? 'Stamp the forms' : 'Fill the cup')
-  get('machine').hidden = get('pour').hidden = get('siphon').hidden = forms
-  get('paperwork').hidden = get('stamp').hidden = get('sheet').hidden = !forms
+  station.setAttribute('aria-label', phone ? 'Connect the phone' : forms ? 'Stamp the forms' : 'Fill the cup')
+  get('machine').hidden = get('pour').hidden = get('siphon').hidden = forms || phone
+  get('paperwork').hidden = !forms && !phone
+  get('stamp').hidden = get('sheet').hidden = !forms
   const speech = get('speech')
   const emphasis = document.createElement('strong')
-  emphasis.textContent = forms ? 'everything.' : 'Coffee.'
-  speech.replaceChildren(forms ? 'Just approve ' : "You're the intern? ", emphasis)
+  emphasis.textContent = phone ? 'Fix the phone?' : forms ? 'these forms.' : 'Coffee.'
+  speech.replaceChildren(phone ? "I'm IT. I think. " : forms ? 'Please review ' : "You're the intern? ", emphasis)
   speech.focus({ preventScroll: true })
 }
 
@@ -52,7 +87,9 @@ function render() {
     get('dismissal').hidden = phase !== 'end'
     if (phase === 'request') requestJob(run.job)
     if (phase === 'end') {
-      get('reason').textContent = run.job.kind === 'forms'
+      get('reason').textContent = run.job.kind === 'phone'
+        ? 'Your position has been disconnected.'
+        : run.job.kind === 'forms'
         ? 'We have received your resignation in triplicate.'
         : 'Unauthorized distribution of decaffeinated beverages.'
       get('score').textContent = String(run.score)
@@ -74,8 +111,13 @@ function start() {
   cancelAnimationFrame(frame)
   get('menu').hidden = true
   request.hidden = false
-  run = new Run(performance.now(), index =>
-    index % 2 === 0 ? new Coffee(1) : new Forms(Math.floor(index / 2)))
+  const variant = Math.floor(Math.random() * 3)
+  run = new Run(performance.now(), index => {
+    const repeat = Math.floor(index / 3)
+    if (index % 3 === 0) return new Coffee(1, repeat)
+    if (index % 3 === 1) return new Forms(repeat)
+    return new Phone(Math.min(3 + repeat, 5), (variant + repeat) % 3)
+  })
   update()
 }
 retry.onclick = start
@@ -159,6 +201,7 @@ for (const action of Object.keys(regions) as Control[]) {
 
 window.addEventListener('keydown', e => {
   if (run?.phase !== 'play') return
+  if (run.job.kind === 'phone') return
   const activate = e.code === 'Space' || e.code === 'Enter'
   const arrow = e.code.startsWith('Arrow')
   if (!activate && !arrow) return

@@ -1,3 +1,4 @@
+import { Phone } from './src/phone.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Run, timing } from './src/game.ts'
@@ -120,8 +121,8 @@ test('timeout, win at 9999 ms, timeout, termination and fresh run', () => {
   assert.equal(createRun().score + createRun().strikes, 0)
 })
 
-test('paperwork scales to six and ignores invalid, short or cancelled gestures', () => {
-  assert.deepEqual([0,1,2,3].map(i => new Forms(i).remaining), [4,5,6,6])
+test('paperwork scales to ten and ignores invalid, short or cancelled gestures', () => {
+  assert.deepEqual([0,1,2,3].map(i => new Forms(i).remaining), [4,6,8,10])
   const forms = new Forms(0)
   assert.equal(forms.press('sheet'), false)
   forms.move(70, 0)
@@ -169,5 +170,17 @@ test('only the last swipe scores, and release at zero loses even after approval'
     assert.equal(run.strikes, Number(elapsed === 10000))
     assert.equal(run.job.remaining, Number(elapsed === 10000))
     assert.equal(run.job.dragging, false)
+  }
+})
+
+test('all nine switchboards start broken and can be repaired', () => {
+  for (const size of [3,4,5]) for (const variant of [0,1,2]) {
+    const phone = new Phone(size, variant)
+    for (const cell of phone.fix) {
+      assert.equal(phone.connected, false)
+      phone.press(cell)
+      phone.release(false)
+    }
+    assert.equal(phone.connected, true)
   }
 })
