@@ -25,13 +25,7 @@ export function drawPhone(phone: Phone, time: number) {
   pill(11, 103, 158, 158, 4, ink)
   for (let i=0;i<n*n;i++) {
     const x=board.x+(i%n)*step, y=board.y+Math.floor(i/n)*step
-    const mask=phone.tiles[i], on=phone.lit.has(i)
-    if (!mask) {
-      rect(x+1,y+1,step-2,step-2,'#25415d')
-      pill(x+step/2-4,y+step/2-4,8,8,3,'#58768b')
-      rect(x+step/2-3,y+step/2-1,6,2)
-      continue
-    }
+    const mask=phone.tiles[i], on=phone.connected
     pill(x+1,y+1,step-2,step-2,3,'#285884')
     pill(x+1,y+1,step-2,step-5,3,on?'#167873':'#447bac')
     rect(x+4,y+2,step-8,1,'#75bad1')
@@ -51,13 +45,13 @@ export function drawPhone(phone: Phone, time: number) {
     rect(-2,-2,4,4,on?white:'#7693bd')
     ctx.restore()
   }
-  for(const [x,y,lit] of [[0,107+step/2,1],[165,257-step/2,Number(phone.connected)]]) {
+  for(const [x,y,lit] of [[0,107+step/2,1],[165,board.y+(Math.floor(phone.exit/n)+0.5)*step,Number(phone.connected)]]) {
     rect(x,y-7,15,14)
-    rect(x,y-4,15,8,lit?gold:'#a4b9d8')
-    rect(x+4,y-9,6,18,ink)
-    rect(x+5,y-6,4,12,lit?'#78ff74':'#fa4261')
+    rect(x,y-4,15,8,'#c8e7ff')
+    rect(x+1,y-13,13,26,ink)
+    rect(x+3,y-10,9,20,lit?'#78ff74':'#fa4261')
   }
   pill(23,265,134,21,4,ink)
   rect(28,271,6,8,phone.connected?'#67ff90':Math.sin(time/190)>0?gold:'#be7627')
-  text(phone.connected?'CONNECTED':'TAP TO TURN',96,276,9,white)
+  text(phone.connected?'CONNECTED':'USE ALL TILES',96,276,9,white)
 }

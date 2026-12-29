@@ -176,11 +176,14 @@ test('only the last swipe scores, and release at zero loses even after approval'
 test('all nine switchboards start broken and can be repaired', () => {
   for (const size of [3,4,5]) for (const variant of [0,1,2]) {
     const phone = new Phone(size, variant)
-    for (const cell of phone.fix) {
+    assert.ok(phone.tiles.every(Boolean))
+    const twice = [[2,0,0],[3,3,0],[4,4,4]][size-3][variant]
+    for (const cell of [...phone.tiles.keys(), twice]) {
       assert.equal(phone.connected, false)
       phone.press(cell)
       phone.release(false)
     }
     assert.equal(phone.connected, true)
+    assert.equal(phone.lit.size, size * size)
   }
 })

@@ -59,13 +59,15 @@ try {
   await snap('it-request')
   await skip('phone')
   await snap('switchboard')
-  await page.touchscreen.tap(360, 528)
+  for (let i = 0; i < 9; i++) {
+    await page.touchscreen.tap(160 + i % 3 * 200, 528 + Math.floor(i / 3) * 200)
+  }
   await phase('play')
-  await page.mouse.click(360, 928)
+  await page.mouse.click(560, 528)
   await phase('result')
   await clock.fastForward(timing.success)
   await skip('coffee')
-  await pour(4600)
+  await pour(5100)
   await file(6)
   await skip('phone')
   await clock.fastForward(10000)

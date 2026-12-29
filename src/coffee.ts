@@ -14,10 +14,10 @@ export class Coffee implements Job {
   private readonly capacity: number
 
   constructor(workload: number, repeat = 0) {
-    this.fillMs = 6400 - Math.min(3, repeat) * 550
-    const target = [65, 74, 57, 70][repeat % 4]
-    this.low = target / 100
-    this.high = (target + 8) / 100
+    const tier = Math.min(3, repeat)
+    this.fillMs = 6400 + tier * 800
+    this.low = (65 + tier * 2) / 100
+    this.high = (73 + tier * 0.5) / 100
     // A common scale keeps both rates exact at millisecond boundaries.
     this.capacity = workload * this.fillMs * drainMs
   }

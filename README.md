@@ -13,7 +13,7 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 5184 --strictPort
 1. CLOCK IN unlocks when the artwork and font are ready. Read the manager’s request or tap anywhere to skip it.
 2. When FILL THE CUP! clears, you have ten seconds. Hold the coral droplet to pour or the blue spiral to pull coffee back up. Release either while the surface is inside the striped band. Short pours stay in the cup.
 3. For STAMP THE FORMS!, tap APPROVE and swipe the stamped sheet in any direction. Repeat until the stack is gone. With a keyboard, press Space or Enter to stamp, then use an arrow key to file the sheet.
-4. CONNECT THE PHONE! Tap cable tiles to rotate clockwise. Carry the yellow signal from the left jack to the right.
+4. CONNECT THE PHONE! Tap cable tiles to rotate clockwise. Join the green and red jacks through every tile.
 5. Each completed job earns one point. Only timeouts count against you. The third timeout ends employment. Choose REAPPLY FOR INTERNSHIP to start a fresh run.
 
 Use touch or mouse, or Tab to a button and hold Space or Enter. The desk and coworker request return between jobs.
