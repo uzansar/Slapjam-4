@@ -1,0 +1,9 @@
+# Game design
+
+Nobody at Company Co. notices the radioactive barrels. Nobody learns the new hire’s name. Coworkers call them Intern. They barely get near their chair before another request.
+
+A coworker interrupts, a bold command flashes, then ten full seconds of input begin. Success ends play immediately. Mistakes cost recovery time only. An unfinished job at zero advances HR exactly once, from verbal warning to final written warning to termination. Success never clears warnings. Keep the entire transition to the next playable task within two seconds.
+
+The final letter says “Your employment has been terminated effective immediately.” Include completed jobs, time employed, a reason based on the final timeout and REAPPLY FOR INTERNSHIP. Coffee gets “Unauthorized distribution of decaffeinated beverages.”
+
+Later phases unlock stranger jobs while retaining familiar ones at comparable difficulty. Increase workload or frequency, preserve objectives and gestures. Avoid shrinking touch targets.
