@@ -1,12 +1,31 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Intern, Effective Immediately</title>
-<style>
-body { margin:0; height:100dvh; display:grid; place-items:center; background:#171434; overflow:hidden; touch-action:none; user-select:none }
-canvas { width:min(100vw,56.25dvh); image-rendering:pixelated; touch-action:none; -webkit-touch-callout:none }
-</style>
-<canvas width="720" height="1280" aria-label="Hold to pour coffee. Release in the striped zone."></canvas>
-<script type="module" src="./src/main.ts"></script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intern, Effective Immediately</title>
+</head>
+<body>
+  <main id="office">
+    <img id="room" alt="A smiling intern seated behind an office desk.">
+    <div id="menu">
+      <img id="title" alt="Intern, Effective Immediately">
+      <button id="clock-in" type="button">
+        <svg viewBox="0 0 62 16" aria-hidden="true" shape-rendering="crispEdges">
+          <path fill="#250b45" d="M3 0h56v1h1v1h1v1h1v10h-1v1h-1v1h-1v1H3v-1H2v-1H1v-1H0V3h1V2h1V1h1Z"/>
+          <path fill="#f39400" d="M3 1h56v1h1v1h1v10h-1v1h-1v1H3v-1H2v-1H1V3h1V2h1Z"/>
+          <path fill="#ffe600" d="M3 1h56v1h1v1h1v8h-1v1h-1v1H3v-1H2v-1H1V3h1V2h1Z"/>
+          <path fill="#fff9af" d="M3 1h56v1H3zM2 2h1v1H2zM59 2h1v1h-1z"/>
+          <path fill="#fffef1" d="M3 3h4v1H4v2H3zM55 3h4v3h-1V4h-3z"/>
+        </svg>
+        <span>CLOCK IN</span>
+      </button>
+    </div>
+    <div id="request" hidden>
+      <div id="behind-desk"><img id="manager" alt="Manager in a purple suit"></div>
+      <p id="speech" tabindex="-1">You're the intern? <strong>Coffee.</strong></p>
+    </div>
+  </main>
+  <script type="module" src="./src/main.ts"></script>
+</body>
 </html>

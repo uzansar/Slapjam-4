@@ -1,0 +1,156 @@
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  height: 100dvh;
+  background: #171434;
+  color: #250b45;
+  font-family: "Press Start 2P", monospace;
+}
+
+canvas, #office {
+  width: min(100vw, 56.25vh);
+  width: min(100vw, 56.25dvh);
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+canvas {
+  touch-action: none;
+}
+
+#office {
+  /* All positions are relative to the same fixed 9:16 frame. */
+  --title-top: 6%;
+  --title-width: 96%;
+  --button-bottom: 5.25%;
+  --button-width: 67%;
+  --manager-top: 32%;
+  --manager-right: 1.8%;
+  --manager-width: 38%;
+  --desk-line: 76.92%;
+  --mug-left: 81.73%;
+  --mug-top: 74.58%;
+  --bubble-top: 10%;
+  --tail-left: 77%;
+
+  position: relative;
+  aspect-ratio: 9 / 16;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #73e8d8;
+}
+
+#office img {
+  position: absolute;
+  pointer-events: none;
+}
+
+#room, #behind-desk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#title {
+  top: var(--title-top);
+  width: var(--title-width);
+  left: calc((100% - var(--title-width)) / 2);
+}
+
+#clock-in {
+  position: absolute;
+  bottom: var(--button-bottom);
+  left: calc((100% - var(--button-width)) / 2);
+  width: var(--button-width);
+  aspect-ratio: 62 / 16;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: 5.8cqw/1 "Press Start 2P", monospace;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#clock-in svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#clock-in span {
+  display: block;
+  transform: translateY(-0.45cqw) scaleY(1.3);
+  -webkit-text-stroke: 0.52cqw;
+}
+
+#clock-in:focus-visible {
+  outline: 0.9cqw solid #250b45;
+  outline-offset: 0.9cqw;
+  box-shadow: 0 0 0 1cqw white;
+}
+
+#clock-in:active svg {
+  filter: brightness(0.9);
+}
+
+/* Clip the manager only. The room, desk and mug stay in one fixed image. */
+#behind-desk {
+  clip-path: polygon(0 0, 100% 0, 100% var(--mug-top),
+    var(--mug-left) var(--mug-top), var(--mug-left) var(--desk-line), 0 var(--desk-line));
+}
+
+#manager {
+  top: var(--manager-top);
+  right: var(--manager-right);
+  width: var(--manager-width);
+}
+
+#speech {
+  position: absolute;
+  top: var(--bubble-top);
+  left: 6%;
+  right: 6%;
+  margin: 0;
+  padding: 4cqw 1cqw 3cqw;
+  background: #fffef1;
+  text-align: center;
+  font-size: 4.35cqw;
+  line-height: 1.65;
+  outline: none;
+  box-shadow:
+    0 -1cqw currentColor, 0 1cqw currentColor,
+    -1cqw 0 currentColor, 1cqw 0 currentColor,
+    0 2cqw #210c4544;
+}
+
+#speech strong {
+  display: block;
+  font-size: 5cqw;
+  font-weight: normal;
+  color: #872960;
+}
+
+#speech::before, #speech::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: var(--tail-left);
+  width: 10cqw;
+  height: 8cqw;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 75% 100%,
+    75% 75%, 50% 75%, 50% 50%, 25% 50%, 25% 25%, 0 25%);
+}
+
+#speech::after {
+  background: inherit;
+  transform: translate(0, -1cqw);
+  width: 9cqw;
+  height: 7cqw;
+}

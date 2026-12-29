@@ -5,7 +5,7 @@ const browser = await chromium.launch({channel:'chrome'})
 try {
   const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
   page.on('pageerror',console.error)
-  await page.goto('http://localhost:5176')
+  await page.goto('http://localhost:5184/?prototype=coffee')
   const phase = name => page.waitForSelector('canvas[data-phase="'+name+'"]')
   const snap = name => page.screenshot({path:'test-results/'+name+'.png'})
   await phase('desk')

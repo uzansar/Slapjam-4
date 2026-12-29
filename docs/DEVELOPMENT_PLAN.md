@@ -1,20 +1,18 @@
-# Dev Handoff
-See [game design](GAME_DESIGN.md) and [art direction](ART_DIRECTION.md).
+# Development plan
 
-## Milestone 1 · Coffee only
-Build one playable portrait HTML5 loop. Use the reference sheet as direction. Defer the opening cinematic, tutorial, other jobs, full wear progression and networking.
+## Review point · menu and request
 
-1. A coworker interrupts the intern at the chair. Flash FILL THE CUP! Cut to a mug already under the spout.
-2. Start ten seconds when input opens. Hold the large star-marked button to pour. Release within a generous striped band to finish. Early release allows topping up. Overflow drains below the band so the player can try again. No extra time penalty.
-3. On success stop immediately, count one job, show a satisfied smile and return to the desk. Repeat coffee for this build. On timeout issue one HR strike. Third timeout ends the run with the coffee dismissal joke, score, employment duration and Reapply for Internship.
-4. Budget the entire nonterminal transition at most two seconds. Try 0.5 s result or warning, 0.8 s interrupted sit and 0.6 s next command. No confirmation tap.
+- Open the static office. The intern waits indefinitely behind the desk.
+- Activate CLOCK IN by touch, mouse or keyboard. Remove the floating title and button and show the manager on the right with “You're the intern? Coffee.”
+- Keep the camera, expression, desk and room fixed. Pause at this point for review. No timer, animation or extra navigation.
+- Check the smallest supported phone layout, a tall viewport and desktop. Inspect both states for clipped lettering, safe button margins and a believable overlap between desk and characters.
 
-## Phone test before adding features
-- [ ] First-time player discovers hold and release without coaching. No scroll, zoom or stale press on a new job.
-- [ ] Early release and overflow both recover. Finishing before zero never becomes a timeout.
-- [ ] Timeout, success, timeout, timeout yields one completed job and termination. Retry clears the record.
-- [ ] Measure result to next playable input, including the prompt. Maximum two seconds.
+## Next increment after review
 
-## Subsequent increments
-After testing, add stamping alone, then phone repair. Test each before adding harder repeats, phase mixing and wear states. Return to the commute tutorial later.
+Test the coffee station independently. Dispense while holding the droplet, pull liquid back up through the same spout while holding the spiral. Release either inside the band to win. No automatic draining. Then add a full ten seconds of interactive play and connect the result to the office.
 
+The original coffee prototype is a comparison build only. Its timing, text labels, single-button rules and procedural art are superseded.
+
+## Later
+
+Simple game over and retry, then one additional task at a time. Review before adding animations, character wear, audio, tutorial or leaderboard.

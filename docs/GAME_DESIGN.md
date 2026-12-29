@@ -1,8 +1,8 @@
 # Game design
 
-Nobody at Company Co. notices the radioactive barrels. Nobody learns the new hire’s name. Coworkers call them Intern. They barely get near their chair before another request.
+Nobody at Company Co. notices the radioactive barrels. Nobody learns the new hire’s name. Coworkers call them Intern. They sit at the desk and choose when to clock in. Return to that desk between jobs.
 
-A coworker interrupts, a bold command flashes, then ten full seconds of input begin. Success ends play immediately. Mistakes cost recovery time only. An unfinished job at zero advances HR exactly once, from verbal warning to final written warning to termination. Success never clears warnings. Keep the entire transition to the next playable task within two seconds.
+A coworker interrupts, a bold command flashes, then ten full seconds of input begin. Success ends play immediately. Mistakes cost recovery time only. An unfinished job at zero advances HR exactly once, from verbal warning to final written warning to termination. Success never clears warnings. Use readable transitions with in-place feedback. Only the ten playable seconds are fixed.
 
 The final letter says “Your employment has been terminated effective immediately.” Include completed jobs, time employed, a reason based on the final timeout and REAPPLY FOR INTERNSHIP. Coffee gets “Unauthorized distribution of decaffeinated beverages.”
 

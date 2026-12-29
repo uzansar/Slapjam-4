@@ -1,9 +1,11 @@
 # Art direction
 
-[Approved concept sheet](references/Office-v1.png)
+[Original mood board](references/Office-v1.png) · [Current office](../public/art/office.png) · [Title](../public/art/title.png)
 
-Use the sheet as direction for original pixel artwork. Mix authored sprites and backgrounds with code-driven animation, controls, particles and type. Keep the game layered and interactive. The panels illustrate composition and are not final screen assets.
+Bright 16-bit-inspired pixel art, warm desk against mint daylight, dark indigo contours and a strong yellow call to action. The new intern is youthful and eager to impress. Coworkers take absurd requests in stride. Keep the morning office almost normal.
 
-Bright mint office, indigo outlines, coral control, bright yellow type. Chunky crisp shapes and readable silhouettes at 720 × 1280 scaled to phone screens. Commands use uppercase and an exclamation point, usually three words or fewer.
+One portrait composition serves the menu and all requests. Preserve the hands on the desk and the open aisle on the right. Keep text and controls separate from scenery. The yellow title and angled red corporate stamp disappear when the player clocks in. A deadpan manager appears at the right with one readable bubble. No camera or scale change.
 
-Left panel shows the interrupted sit and matter-of-fact coworkers. Include a huge handbook and motivational fish poster. Center panel shows the coffee station. Replace the cursor with pulsing white stars, use a generous striped band and clear the headline before input. Right panel shows later wear after many jobs. Start tidy and react to success with a small satisfied smile.
+The MVP uses a static office plate. For later animation, plan for a separate intern pose, a walk-in behind the desk and a foreground occlusion layer. Review full scenes at phone size before producing animation frames.
+
+For coffee, use a generous striped fill band, a coral droplet and a blue spiral. White stars surround only the pour control until first release. No written button instructions or arrows.

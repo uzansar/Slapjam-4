@@ -2,7 +2,7 @@
   "private": true,
   "name": "slapjam-4",
   "scripts": {
-    "build": "tsc --noEmit --strict --target es2022 --moduleResolution bundler src/main.ts && vite build --base ./",
+    "build": "tsc --noEmit --strict --target es2022 --module es2022 --moduleResolution bundler src/main.ts && vite build --base ./",
     "test": "node --experimental-strip-types --test test.mjs",
     "preview": "vite preview",
     "dev": "vite"

@@ -1,40 +1,28 @@
 import '@fontsource/press-start-2p/latin.css'
-import { Run } from './game'
-import { draw, canvas } from './paint'
+import './office.css'
 
-const font = document.fonts.load('32px "Press Start 2P"')
-let run = new Run(performance.now())
-let pointer: number | undefined
-function frame() {
-  run.tick(performance.now())
-  draw(run)
-  requestAnimationFrame(frame)
+const office = document.querySelector<HTMLElement>('#office')!
+
+if (new URLSearchParams(location.search).get('prototype') === 'coffee') {
+  const canvas = document.createElement('canvas')
+  canvas.width = 720
+  canvas.height = 1280
+  canvas.setAttribute('aria-label', 'Hold to pour coffee. Release in the striped zone.')
+  office.replaceWith(canvas)
+  void import('./prototype')
+} else {
+  const menu = document.querySelector<HTMLElement>('#menu')!
+  const request = document.querySelector<HTMLElement>('#request')!
+  const speech = document.querySelector<HTMLElement>('#speech')!
+
+  // Preload the manager so changing the scene doesn't start another request.
+  document.querySelector<HTMLImageElement>('#room')!.src = './art/office.png'
+  document.querySelector<HTMLImageElement>('#title')!.src = './art/title.png'
+  document.querySelector<HTMLImageElement>('#manager')!.src = './art/manager.png'
+
+  document.querySelector('#clock-in')!.addEventListener('click', () => {
+    menu.hidden = true
+    request.hidden = false
+    speech.focus({preventScroll: true})
+  }, {once: true})
 }
-canvas.oncontextmenu = e => e.preventDefault()
-canvas.onpointerdown = e => {
-  if (pointer !== undefined || e.button !== 0) return
-  const rect = canvas.getBoundingClientRect()
-  const x = (e.clientX - rect.left)*180/rect.width
-  const y = (e.clientY - rect.top)*320/rect.height
-  const now = performance.now()
-  if (run.phase === 'end' && x>=10 && x<=170 && y>=241 && y<=286) {
-    run = new Run(now)
-  } else if (run.phase === 'play' && x>=19 && x<=161 && y>=247 && y<=310) {
-    run.tick(now)
-    if (run.phase !== 'play' || run.coffee.draining) return
-    canvas.setPointerCapture(e.pointerId)
-    pointer = e.pointerId
-    run.coffee.pouring = true
-  }
-}
-function release(e?: PointerEvent) {
-  if (pointer === undefined || (e && pointer !== e.pointerId)) return
-  pointer = undefined
-  run.release(performance.now(),e?.type !== 'pointerup')
-}
-canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = release
-window.onblur = () => release()
-font.then(() => {
-  run = new Run(performance.now())
-  frame()
-})
