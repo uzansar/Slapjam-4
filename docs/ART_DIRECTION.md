@@ -9,3 +9,6 @@ One portrait composition serves the menu and all requests. Preserve the hands on
 The MVP uses a static office plate. For later animation, plan for a separate intern pose, a walk-in behind the desk and a foreground occlusion layer. Review full scenes at phone size before producing animation frames.
 
 Let the playable object fill most of the frame. Use a little surrounding detail to locate it in the workplace, such as cabinets behind the espresso machine. For coffee, use a generous striped fill band, a coral droplet and a blue spiral. White stars surround only the pour control until first release. No written button instructions or arrows.
+
+## Shared task presentation
+Use white commands and short, varied praise with indigo outlines. Give the score and HR indicators their own space above the task. Paperwork uses a warm desk with an ivory stack and a tilted green APPROVED imprint. Keep the memo legible after stamping. Later jobs pay off the absurd requests the intern authorized.

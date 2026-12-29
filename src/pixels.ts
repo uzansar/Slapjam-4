@@ -34,8 +34,8 @@ export function star(x: number, y: number, size: number) {
   if (size >= 4) rect(x - 2, y - 2, 4, 4, white)
 }
 
-// White keyline, indigo extrusion and a tilted yellow face.
-export function headline(value: string, y: number, size: number, color = gold) {
+// Tilted face with a stepped indigo shadow.
+export function headline(value: string, y: number, size: number, color = white) {
   ctx.save()
   ctx.translate(90, y)
   ctx.transform(0.94, 0, -0.12, 1.12, 0, 0)
@@ -44,7 +44,7 @@ export function headline(value: string, y: number, size: number, color = gold) {
   ctx.textBaseline = 'middle'
   ctx.lineJoin = 'round'
   for (const [width, paint, offset] of [
-    [8, white, 2], [8, white, 0], [5.5, ink, 2], [5.5, ink, 0], [1.2, color, 0]
+    [6, ink, 2], [6, ink, 0], [Math.min(1, size / 20), color, 0]
   ] as const) {
     ctx.lineWidth = width
     ctx.strokeStyle = paint

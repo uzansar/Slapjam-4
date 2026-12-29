@@ -2,6 +2,8 @@ import '@fontsource/press-start-2p/latin.css'
 import './office.css'
 import './station.css'
 import { Coffee, type Action } from './coffee'
+import { Forms, swipeDistance } from './forms'
+import { sheet, stamp } from './forms-art'
 import { Run } from './game'
 import { draw, buttons } from './paint'
 
@@ -14,15 +16,29 @@ const retry = get('retry')
 const clockIn = get('clock-in') as HTMLButtonElement
 
 for (const [id, asset] of Object.entries({
-  room: 'office', title: 'title', manager: 'manager', machine: 'coffee'
+  room: 'office', title: 'title', manager: 'manager', machine: 'coffee', paperwork: 'paperwork'
 })) {
   const image = get(id) as HTMLImageElement
   image.src = './art/' + asset + '.png'
 }
 
-let run: Run<Coffee> | undefined
+type Control = Action | 'stamp' | 'sheet'
+let run: Run<Coffee | Forms> | undefined
 let owner: number | string | null = null
 let frame = 0
+
+function requestJob(job: Coffee | Forms) {
+  const forms = job.kind === 'forms'
+  station.dataset.job = job.kind
+  station.setAttribute('aria-label', forms ? 'Stamp the forms' : 'Fill the cup')
+  get('machine').hidden = get('pour').hidden = get('siphon').hidden = forms
+  get('paperwork').hidden = get('stamp').hidden = get('sheet').hidden = !forms
+  const speech = get('speech')
+  const emphasis = document.createElement('strong')
+  emphasis.textContent = forms ? 'everything.' : 'Coffee.'
+  speech.replaceChildren(forms ? 'Just approve ' : "You're the intern? ", emphasis)
+  speech.focus({ preventScroll: true })
+}
 
 function render() {
   if (!run) return
@@ -34,9 +50,12 @@ function render() {
     station.hidden = !office.hidden
     controls.hidden = phase !== 'play'
     get('dismissal').hidden = phase !== 'end'
-    if (phase === 'request') get('speech').focus({ preventScroll: true })
+    if (phase === 'request') requestJob(run.job)
     if (phase === 'end') {
-      get('score').textContent = String(run.jobs)
+      get('reason').textContent = run.job.kind === 'forms'
+        ? 'We have received your resignation in triplicate.'
+        : 'Unauthorized distribution of decaffeinated beverages.'
+      get('score').textContent = String(run.score)
       get('duration').textContent = Math.floor(run.employed / 1000) + 's'
       retry.focus({ preventScroll: true })
     }
@@ -55,7 +74,8 @@ function start() {
   cancelAnimationFrame(frame)
   get('menu').hidden = true
   request.hidden = false
-  run = new Run(performance.now(), () => new Coffee(1, Math.random()))
+  run = new Run(performance.now(), index =>
+    index % 2 === 0 ? new Coffee(1) : new Forms(Math.floor(index / 2)))
   update()
 }
 retry.onclick = start
@@ -80,15 +100,21 @@ window.addEventListener('pointerdown', () => {
   }
 })
 
-function press(action: Action, id: number | string) {
+function press(action: Control, id: number | string) {
   if (owner !== null || run?.phase !== 'play') return false
   run.tick(performance.now())
   if (run.phase !== 'play') {
     render()
     return false
   }
+  const job = run.job
+  if (action === 'stamp' || action === 'sheet') {
+    if (job.kind !== 'forms' || !job.press(action)) return false
+  } else {
+    if (job.kind !== 'coffee') return false
+    job.press(action)
+  }
   owner = id
-  run.job.press(action)
   render()
   return true
 }
@@ -100,26 +126,57 @@ function release(id: number | string | null, cancel: boolean) {
   render()
 }
 
-for (const action of ['pour', 'siphon'] as const) {
+const regions = { ...buttons, stamp, sheet }
+for (const action of Object.keys(regions) as Control[]) {
   const button = get(action)
-  const { x, y, w, h } = buttons[action]
+  const { x, y, w, h } = regions[action]
   Object.assign(button.style, {
     left: x / 180 * 100 + '%', top: y / 320 * 100 + '%',
     width: w / 180 * 100 + '%', height: h / 320 * 100 + '%'
   })
+
+  let originX = 0, originY = 0
+  const drag = (event: PointerEvent) => {
+    if (action !== 'sheet' || event.pointerId !== owner || run?.job.kind !== 'forms') return
+    const bounds = station.getBoundingClientRect()
+    run.job.move((event.clientX - originX) * 180 / bounds.width,
+      (event.clientY - originY) * 320 / bounds.height)
+  }
   button.onpointerdown = e => {
-    if (e.button === 0 && press(action, e.pointerId)) button.setPointerCapture(e.pointerId)
+    if (e.button !== 0 || !press(action, e.pointerId)) return
+    originX = e.clientX
+    originY = e.clientY
+    button.setPointerCapture(e.pointerId)
   }
-  button.onpointerup = e => release(e.pointerId, false)
+  button.onpointermove = drag
+  button.onpointerup = e => {
+    drag(e)
+    release(e.pointerId, false)
+  }
   button.onlostpointercapture = button.onpointercancel = e => release(e.pointerId, true)
-  button.onkeydown = e => {
-    if (e.code !== 'Space' && e.code !== 'Enter') return
-    e.preventDefault()
-    if (!e.repeat) press(action, e.code)
-  }
-  button.onkeyup = e => release(e.code, false)
   button.onblur = () => { if (typeof owner === 'string') release(owner, true) }
 }
+
+window.addEventListener('keydown', e => {
+  if (run?.phase !== 'play') return
+  const activate = e.code === 'Space' || e.code === 'Enter'
+  const arrow = e.code.startsWith('Arrow')
+  if (!activate && !arrow) return
+  e.preventDefault()
+  if (e.repeat) return
+  if (run.job.kind === 'forms') {
+    if (activate) press('stamp', e.code)
+    else if (press('sheet', e.code)) {
+      const dx = e.code === 'ArrowLeft' ? -1 : e.code === 'ArrowRight' ? 1 : 0
+      const dy = e.code === 'ArrowUp' ? -1 : e.code === 'ArrowDown' ? 1 : 0
+      run.job.move(dx * swipeDistance, dy * swipeDistance)
+    }
+  } else if (activate) {
+    if (document.activeElement === get('pour')) press('pour', e.code)
+    if (document.activeElement === get('siphon')) press('siphon', e.code)
+  }
+})
+window.addEventListener('keyup', e => release(e.code, false))
 station.oncontextmenu = e => e.preventDefault()
 window.onblur = () => release(owner, true)
 document.onvisibilitychange = () => { if (document.hidden) release(owner, true) }

@@ -1,9 +1,9 @@
 export const timing = {
-  request: 2400,
-  command: 1000,
+  request: 2700,
+  command: 1300,
   play: 10000,
-  success: 1050,
-  warning: 1650
+  success: 1450,
+  warning: 1900
 }
 
 export interface Job {
@@ -15,19 +15,20 @@ type Phase = 'request' | 'command' | 'play' | 'result' | 'end'
 
 export class Run<T extends Job> {
   phase: Phase = 'request'
-  jobs = 0
+  score = 0
   strikes = 0
   won = false
   job: T
   readonly start: number
   private since: number
   private last: number
-  private makeJob: () => T
+  private assignment = 0
+  private makeJob: (index: number) => T
 
-  constructor(now: number, makeJob: () => T) {
+  constructor(now: number, makeJob: (index: number) => T) {
     this.start = this.since = this.last = now
     this.makeJob = makeJob
-    this.job = makeJob()
+    this.job = makeJob(this.assignment)
   }
 
   get elapsed() { return this.last - this.since }
@@ -41,7 +42,7 @@ export class Run<T extends Job> {
 
   private finish(won: boolean) {
     this.won = won
-    if (won) this.jobs++
+    if (won) this.score++
     else this.strikes++
     this.enter(this.strikes === 3 ? 'end' : 'result')
   }
@@ -69,7 +70,7 @@ export class Run<T extends Job> {
         break
       case 'result':
         if (this.elapsed >= (this.won ? timing.success : timing.warning)) {
-          this.job = this.makeJob()
+          this.job = this.makeJob(++this.assignment)
           this.enter('request')
         }
     }

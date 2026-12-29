@@ -25,14 +25,14 @@
   -webkit-touch-callout: none;
 }
 
-#machine, #station canvas, #dismissal {
+#station img, #station canvas, #dismissal {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-#machine {
+#station img {
   image-rendering: pixelated;
   pointer-events: none;
 }

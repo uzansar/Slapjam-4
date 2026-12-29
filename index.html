@@ -24,24 +24,27 @@
     </div>
     <div id="request" hidden>
       <div id="behind-desk"><img id="manager" alt="Manager in a purple suit"></div>
-      <p id="speech" tabindex="-1">You're the intern? <strong>Coffee.</strong></p>
+      <p id="speech" tabindex="-1"></p>
     </div>
   </main>
   <section id="station" aria-label="Fill the cup" hidden>
     <img id="machine" alt="">
+    <img id="paperwork" alt="" hidden>
     <canvas width="720" height="1280" aria-hidden="true"></canvas>
     <div id="controls" hidden>
       <button id="pour" aria-label="Pour coffee"></button>
       <button id="siphon" aria-label="Siphon coffee"></button>
+      <button id="stamp" aria-label="Approve form"></button>
+      <button id="sheet" aria-label="Swipe approved form or press an arrow key" tabindex="-1"></button>
     </div>
     <div id="dismissal" hidden>
       <article>
         <header>COMPANY CO.</header>
         <h1>TERMINATED</h1>
         <p>Your employment has been terminated effective immediately.</p>
-        <p>Unauthorized distribution of decaffeinated beverages.</p>
+        <p id="reason"></p>
         <dl>
-          <dt>Jobs completed</dt><dd id="score"></dd>
+          <dt>Score</dt><dd id="score"></dd>
           <dt>Time employed</dt><dd id="duration"></dd>
         </dl>
         <button id="retry">REAPPLY FOR INTERNSHIP</button>
