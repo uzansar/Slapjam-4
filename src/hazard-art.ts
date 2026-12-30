@@ -138,7 +138,7 @@ function blaze(x:number,y:number,heat:number) {
   }
 }
 
-function drawFire(job:Fire) {
+function drawFire(job:Fire,time:number) {
   copier()
   for(const site of job.fires)blaze(site.x,site.y,site.heat)
   // Hose runs out of the brass valve into the movable spray horn.
@@ -146,13 +146,21 @@ function drawFire(job:Fire) {
   const dx=tx-67,dy=ty-269,length=Math.max(1,Math.hypot(dx,dy))
   const ux=dx/length,uy=dy/length
   if(job.held){
-    for(let d=17;d<length;d+=3){
-      const r=2+Math.floor(d/length*4)
-      const offset=((d*13)%9-4)*d/length
-      disc(67+ux*d-uy*offset,269+uy*d+ux*offset,r,d%2?white:'#b6efff')
+    // Stagger travel and lateral spread independently of frame rate.
+    const travel=Math.max(0,length-19)
+    for(let j=0;j<Math.ceil(travel/5);j++){
+      const t=(time/330+j*.618034)%1
+      const d=19+travel*t, spread=(2+16*t)*Math.sin(j*47.3)
+      const x=67+ux*d-uy*spread, y=269+uy*d+ux*spread
+      const r=1+Math.round(t*(1+j%3))
+      disc(x,y,r,j%3?white:'#80e8ff')
+      if(r>=3)disc(x-1,y-1,1,'#c3fbff')
     }
-    foam(tx,ty,5)
-    for(const i of [-1,1])foam(tx+i*8,ty+i*4,3)
+    for(let i=0;i<4;i++){
+      const phase=(time/190+i*.25)%1
+      const a=i*2.4+time/480
+      disc(tx+Math.cos(a)*phase*14,ty+Math.sin(a)*phase*14,2,i%2?white:mint)
+    }
   }
   for(const [r,c] of [[6,ink],[4,navy]] as const){
     for(let t=0;t<=32;t++)disc(67+t,269+Math.round(26*Math.sin(t*Math.PI/32)),r,c)
@@ -172,7 +180,10 @@ function drawFire(job:Fire) {
   rect(85,289,5,29,'#ffaaaa')
   rect(82,296,41,18,ink)
   rect(84,298,37,14,white)
-  for(let i=0;i<3;i++)polygon([88+i*10,310,94+i*10,300,100+i*10,300,94+i*10,310],coral)
+  polygon([96,311,94,305,98,307,100,299,105,303,108,301,110,307,108,311],coral)
+  polygon([100,311,102,305,105,311],gold)
+  rect(115,287,7,29,'#ce2846')
+  rect(115,296,7,18,'#d6d3dc')
 }
 
 // Accounting takes staplers, mugs, calculators, binders and pencil pots.
@@ -243,33 +254,55 @@ function stationery(id:number,x:number,y:number,scale:number) {
   ctx.restore()
 }
 
-function tentacle(side:number,reach:number,target:number){
-  const root=90+side*59
-  const tip=root-side*25+(target+side*11-root+side*25)*reach
+function tentacle(side:number,reach:number,x:number,y:number){
+  const root=90+side*52
+  const tipX=root-side*13
+  const tipY=side===1?143:140
   const points:{x:number,y:number,r:number}[]=[]
-  for(let i=0;i<=40;i++){
-    const t=i/40,s=1-t
-    const x=root*s*s*s+3*(root+side*15)*s*s*t+3*(tip+side*4)*s*t*t+tip*t*t*t
-    const y=165*s*s*s+3*104*s*s*t+3*(69-reach*10)*s*t*t+(109-reach*16)*t*t*t
-    points.push({x:Math.round(x),y:Math.round(y),r:Math.round(12-9*t)})
+  for(let i=0;i<=32;i++){
+    const t=i/32,s=1-t
+    const px=root*s+tipX*t+side*33*t*s
+    const py=162*s+tipY*t-50*t*s
+    points.push({
+      x:Math.round(px+(x-tipX)*reach*t),
+      y:Math.round(py+reach*t*(y-tipY-30*s)),
+      r:Math.round((side===1?7:10)*(1-t)+3*t)
+    })
   }
-  for(const {x,y,r} of points)disc(x,y,r+2,ink)
-  for(const {x,y,r} of points)disc(x,y,r,'#70339c')
-  for(const {x,y,r} of points)disc(x-1,y-2,r-1,'#b654cf')
-  for(let i=6;i<39;i+=5){
-    const {x,y,r}=points[i]
-    const a=x-side*Math.round(r*.55),b=y+2,k=r>6?4:2
-    disc(a,b,k,'#ff9dce')
-    disc(a,b,k-2,'#a33a92')
-    rect(x+side*Math.floor(r/2)-2,y-4,3,2,'#e78de8')
+  for(const p of points)disc(p.x,p.y,p.r+2,ink)
+  for(const p of points)disc(p.x,p.y,p.r,'#713599')
+  for(const p of points)disc(p.x-1,p.y-1,p.r-1,'#c15bde')
+  for(let i=6;i<32;i+=6){
+    const p=points[i]
+    disc(p.x-side*3,p.y,2,'#ffabdb')
+    rect(p.x-side*3,p.y,1,1,'#ab3982')
   }
 }
 
 function drawAccounting(job:Accounting) {
   daylight()
   const f=job.flight
-  const reach=f?.good?Math.max(0,(f.progress-.25)/.75):0
-  for(const side of [-1,1])tentacle(side,reach,f?.x??90)
+  const progress=f?.good?f.progress:0
+  const reach=Math.min(1,Math.max(0,(progress-.25)/.23))
+  const side=f && f.x>90?1:-1
+  const x=f?.x??(19+71*job.entry),y=f?.y??(273-17*job.entry)
+  const scale=f?1-.4*reach:.72+.28*job.entry
+  tentacle(-side,0,0,0)
+  tentacle(side,reach,x+side*12,y+5)
+  // Switch depth while the object is fully above the wall.
+  const grabbed=progress>=.46
+  if(grabbed){
+    stationery(job.item,x,y,scale)
+    for(let j=0;j<=15;j++){
+      const a=x+side*(13-j),b=y+5+Math.sin(j/6)*5
+      disc(a,b,6,ink)
+    }
+    for(let j=0;j<=15;j++){
+      const a=x+side*(13-j),b=y+5+Math.sin(j/6)*5
+      disc(a,b,4,'#bc55d3')
+      if(j%5===0)disc(a,b-1,2,'#ffb6dc')
+    }
+  }
   // Partition lip occludes both roots.
   rect(0,147,180,90)
   rect(0,149,180,71,teal)
@@ -301,23 +334,20 @@ function drawAccounting(job:Accounting) {
   rect(18,225,5,2,'#63ea9c')
   box(-16,231,30,13,steel)
   box(-20,239,46,7,navy)
-  if(job.remaining>1){
-    const q=-51+70*job.entry
-    pill(q-23,287,48,9,4,'#bf624a')
-    stationery(job.next,q,273,.72)
+  const advance=f?.good && progress>=.52?job.entry:0
+  function onDesk(id:number,cx:number,cy:number,s:number){
+    const w=Math.round(33*s)
+    pill(cx-w,cy+Math.round(25*s),2*w,9,4,'#b44b4377')
+    stationery(id,cx,cy,s)
   }
-  if(!job.remaining)return
-  const x=f?.x??(-31+121*job.entry), y=f?.y??(273-17*job.entry)
-  const scale=1-.38*reach
-  const w=Math.round(33-Math.max(0,256-y)*.14)
-  pill(x-w,281,2*w,9,4,'#b44b4377')
-  stationery(job.item,x,y,scale)
-  if(reach>.65){
-    for(const side of [-1,1]){
-      const a=x+side*12
-      disc(a,y+5,6,ink);disc(a,y+5,4,'#cc62d8')
-      disc(a-side,y+4,2,'#ffafd2')
-    }
+  if(job.remaining>2 && advance>0)onDesk((job.next+1)%5,-27+46*advance,273,.72)
+  if(job.remaining>1){
+    const q=f?19:-27+46*job.entry
+    onDesk(job.next,q+71*advance,273-17*advance,.72+.28*advance)
+  }
+  if(job.remaining && !grabbed){
+    if(f)stationery(job.item,x,y,scale)
+    else onDesk(job.item,x,y,scale)
   }
 }
 
@@ -326,12 +356,17 @@ const glints = ['#ffae96','#92e3ff','#a8ffba','#fff796']
 
 function glyph(id:number,x:number,y:number,r:number,color:string) {
   if(id===0)polygon([x,y-r-1,x+r+1,y+r-1,x-r-1,y+r-1],color)
-  if(id===1)disc(x,y,r,color)
+  if(id===1){
+    for(let j=-r;j<=r;j++){
+      const dx=Math.floor(Math.sqrt((r+.25)**2-j*j))
+      rect(x-dx,y+j,2*dx+1,1,color)
+    }
+  }
   if(id===2)rect(x-r+1,y-r+1,r*2-1,r*2-1,color)
   if(id===3){
     const path:number[]=[]
     for(let i=0;i<10;i++){
-      const a=i*Math.PI/5, radius=i%2?r*.54:r+1
+      const a=i*Math.PI/5, radius=i%2?r*.47:r+1
       path.push(x+.5+Math.sin(a)*radius,y+.5-Math.cos(a)*radius)
     }
     polygon(path,color)
@@ -350,34 +385,30 @@ function containment(job:VoidTask){
     box(x-9,138,18,32,teal)
     for(let i=0;i<4;i++)rect(x-5,142+i*7,10,4,mint)
   }
-  // Reinforced containment collar and inward-curving energy bands.
-  for(const [radius,color] of [[59,ink],[56,teal],[52,mint],[49,'#405681'],[45,ink],[42,'#34245f']] as const){
-    disc(90,155,radius,color)
-  }
-  for(const side of [-1,1]){
-    for(const dy of [-24,24]){
-      const x=90+side*46
-      disc(x,155+dy,4,ink);disc(x,155+dy,2,ice)
-    }
-    rect(90+side*52-2,149,5,12,white)
-  }
+  box(33,99,114,107,'#503078',10)
+  box(37,103,106,100,'#2b174d',8)
+  for(const [x,y] of [[51,126],[119,120],[124,175],[62,182],[83,117],[134,139]])star(x,y,2)
   const size=1-job.index/job.sequence.length
-  const radius=Math.round(8+32*size)
-  if(size>0){
-    disc(90,155,radius,'#58209c')
-    for(let arm=0;arm<4;arm++){
-      for(let j=0;j<36;j++){
-        const t=j/36,a=arm*Math.PI/2+2.8*t
-        const r=radius*(1-.71*t),k=1+Math.round(radius*.15*t)
-        const x=90+Math.round(Math.cos(a)*r),y=155+Math.round(Math.sin(a)*r)
-        rect(x-k,y-k,2*k+1,2*k+1,t<.3?'#8330cf':t<.6?'#c757fa':'#ffabfa')
-      }
+  if(size<=0)return
+  const r=Math.round(4+19*size)
+  // Gravitational lensing arches the back edge above the event horizon.
+  for(const [pad,c] of [[9,'#491777'],[6,'#85225f'],[4,'#fe6132'],[2,'#ffae39'],[1,'#fff0a1'],[0,'#070315']] as const){
+    for(let j=-r-pad;j<=r+pad;j++){
+      const width=Math.floor(Math.sqrt((r+pad)**2-j*j))
+      if(j<=0 || pad<=2)rect(90-width,154+j,2*width+1,1,c)
     }
-    const core=Math.round(radius*.43)
-    disc(90,155,core+2,'#ffdaff')
-    disc(90,155,core,'#100725')
   }
-  for(const [x,y] of [[61,136],[113,129],[121,167],[71,185],[80,122]])star(x,y,2)
+  const span=Math.round(r*2.08)
+  for(let i=-span;i<=span;i++){
+    const u=i/span
+    const bend=Math.sqrt(Math.max(0,1-u*u))
+    const y=154-Math.round(.24*i)+Math.round(bend*r*.22)
+    const h=Math.round(bend*r*.25)
+    rect(90+i,y-h,1,h*2+1,'#b13742')
+    rect(90+i,y-Math.round(h*.7),1,h+1,'#ff7a23')
+    rect(90+i,y-Math.round(h*.5),1,Math.ceil(h*.65)+1,'#ffdc64')
+    if(Math.abs(u)<.8)rect(90+i,y-1,1,2,white)
+  }
 }
 
 function drawVoid(job:VoidTask){
@@ -385,13 +416,13 @@ function drawVoid(job:VoidTask){
   box(3,50,174,61,teal,6)
   rect(9,52,162,3,mint)
   box(7,55,166,52,navy,4)
-  const rows=Math.ceil(job.sequence.length/7)
+  const count=job.sequence.length/2
   job.sequence.forEach((id,i)=>{
-    const row=Math.floor(i/7),count=Math.min(7,job.sequence.length-row*7)
-    const x=90+(i%7-(count-1)/2)*23,y=rows===1?81:69+row*24
+    const row=Math.floor(i/count)
+    const x=90+(i%count-(count-1)/2)*20,y=69+row*24
     const current=i===job.index
-    pill(x-11,y-11,22,22,4,current?white:ink)
-    pill(x-9,y-9,18,18,3,current?'#42315e':'#222047')
+    pill(x-10,y-11,20,22,4,current?white:ink)
+    pill(x-8,y-9,16,18,3,current?'#42315e':'#222047')
     if(i<job.index){
       polygon([x-7,y,x-5,y-2,x-2,y+1,x+5,y-6,x+7,y-4,x-2,y+6],mint)
     }else{
@@ -410,12 +441,12 @@ function drawVoid(job:VoidTask){
     const lift=wrong?4:0
     pill(x-36,y-25,72,50,7,wrong?coral:ink)
     pill(x-33,y-22+lift,66,44-lift,5,wrong?'#8a214d':navy)
-    pill(x-33,y-22+lift,66,37,5,wrong?'#ff8391':ice)
+    pill(x-33,y-22+lift,66,37,5,wrong?'#ff354a':ice)
     rect(x-28,y-21+lift,56,3,white)
     rect(x-28,y+14+lift,56,3,steel)
     glyph(id,x,y-3+lift,17,ink)
-    glyph(id,x,y-4+lift,14,glints[id])
-    glyph(id,x,y-2+lift,13,pigments[id])
+    glyph(id,x,y-3+lift,14,glints[id])
+    glyph(id,x,y-3+lift,12,pigments[id])
     if(wrong){
       for(let j=-8;j<=8;j++){
         rect(x+j-1,y+j-1,4,4,white)
@@ -425,8 +456,8 @@ function drawVoid(job:VoidTask){
   }
 }
 
-export function drawHazard(job:Fire|Accounting|VoidTask,_time:number):void {
-  if(job.kind==='fire')drawFire(job)
+export function drawHazard(job:Fire|Accounting|VoidTask,time:number):void {
+  if(job.kind==='fire')drawFire(job,time)
   else if(job.kind==='accounting')drawAccounting(job)
   else drawVoid(job)
 }

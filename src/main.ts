@@ -37,7 +37,7 @@ const briefs = {
   signal: ['it','It worked','yesterday.', 'Fix the signal', 'Your contract is experiencing technical difficulties.'],
   fire: ['it','I think we have a slight issue','with the photocopier.', 'Put it out', 'Your employment went up in smoke.'],
   accounting: ['offscreen',"It's lunchtime.",'', 'Feed accounting', 'Accounting has removed you from payroll.'],
-  void: ['scientist',"The desktop model's",'acting up.', 'Stabilize the void', 'Company no longer exists.'],
+  void: ['scientist',"The black hole's",'acting up.', 'Stabilize the black hole', 'Company no longer exists.'],
   hamster: ['scientist','Who signed','this?', 'Catch the hamster', 'Your position has been filled by the hamster.']
 }
 let run: Run<Assignment> | undefined
@@ -113,10 +113,6 @@ function render() {
       retry.focus({ preventScroll: true })
     }
   }
-  if (!introSeen && run.job.kind === 'forms' && run.job.approved) {
-    introSeen = true
-    try { localStorage.setItem('company.hamster', 'seen') } catch {}
-  }
   if (!station.hidden) draw(run)
 }
 
@@ -124,13 +120,20 @@ function update() {
   if (!run) return
   tickAssignment(run, performance.now())
   render()
+  if (practice && run.phase === 'result') {
+    completed?.(run.won)
+    return
+  }
   if (run.phase !== 'end') frame = requestAnimationFrame(update)
 }
 
-let introSeen = false
-try { introSeen = localStorage.getItem('company.hamster') === 'seen' } catch {}
+type Practice = { job: number, tier: number, dialogue: boolean }
+let practice: Practice | undefined
+let completed: ((won: boolean) => void) | undefined
 
 function start() {
+  delete station.dataset.phase
+  owner = null
   cancelAnimationFrame(frame)
   get('menu').hidden = true
   request.hidden = false
@@ -138,12 +141,12 @@ function start() {
   const papers = new Deck(memos.length)
   const files = new Deck(labels.length)
   run = new Run<Assignment>(performance.now(), index => {
-    const repeat = Math.floor(index / 9)
+    const repeat = practice?.tier ?? Math.floor(index / 9)
     const tier = Math.min(repeat, 3)
-    switch (index % 9) {
+    switch (practice?.job ?? index % 9) {
       case 0: return new Coffee(1, repeat)
       case 1: {
-        const order = papers.draw(Math.min(4 + repeat*2,10), introSeen ? undefined : 0)
+        const order = papers.draw(Math.min(4 + repeat*2,10), repeat === 0 ? 0 : undefined)
         return new Forms(repeat, order)
       }
       case 2: return new Phone([3,4,4,5][tier], (variant + repeat) % 3, tier === 2)
@@ -155,6 +158,10 @@ function start() {
       default: return new VoidTask(tier, Math.random)
     }
   })
+  if (practice && !practice.dialogue) {
+    render()
+    run.tick(performance.now(), true)
+  }
   update()
 }
 retry.onclick = start
@@ -166,6 +173,14 @@ Promise.all([
   document.fonts.load('16px "Press Start 2P"')
 ]).then(() => {
   clockIn.onclick = start
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('playtest')) {
+    import('./playtest').then(({mount}) => {
+      completed = mount(selection => {
+        practice = selection
+        start()
+      })
+    })
+  }
 }, () => {
   get('load-error').hidden = false
   clockIn.querySelector('span')!.textContent = 'RELOAD'
@@ -173,8 +188,8 @@ Promise.all([
 }).finally(() => { clockIn.disabled = false })
 
 // Only a fresh down on an enabled control can start a hold.
-window.addEventListener('pointerdown', () => {
-  if (run?.phase === 'request') {
+window.addEventListener('pointerdown', e => {
+  if (run?.phase === 'request' && !(e.target as Element).closest('#playtest')) {
     run.tick(performance.now(), true)
     render()
   }
@@ -240,6 +255,7 @@ for (const action of Object.keys(regions) as Control[]) {
 }
 
 window.addEventListener('keydown', e => {
+  if ((e.target as Element).closest?.('#playtest')) return
   if (run?.phase !== 'play') return
   if (run.job.kind === 'phone') return
   const activate = e.code === 'Space' || e.code === 'Enter'

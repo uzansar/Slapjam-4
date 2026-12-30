@@ -19,10 +19,14 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 5184 --strictPort
 7. FILE THE FOLDERS! Drag the large folder into the matching drawer. Match the tab colour and pattern.
 8. PUT IT OUT! Hold on a flame to spray foam. Sweep across the copier until every flame is out.
 9. FEED ACCOUNTING! Flick the item in the middle up over the partition. A short throw goes back in the queue.
-10. STABILIZE THE VOID! Tap the four shape buttons in the order shown above the black hole. Mistakes leave completed lights on.
+10. STABILIZE THE BLACK HOLE! Tap the four shape buttons in the order shown above the black hole. Mistakes lock input for 300 ms and leave completed lights on.
 11. Each completed job earns one point. Only timeouts count against you. The third timeout ends employment. Choose REAPPLY FOR INTERNSHIP to start a fresh run.
 
 Use touch or mouse for all nine assignments. The desk and next request return between jobs.
+
+## Local playtesting
+
+Open [the task picker](http://localhost:5184/?playtest) on the dev server. Pick any assignment and level 1–4, then Play. Dialogue is optional. Restart interrupts a round and Replay starts a fresh attempt at the same level. The address saves the selected task and level. [Black hole level 4](http://localhost:5184/?playtest=black-hole&level=4) is a direct example. The release bundle excludes the picker.
 
 ## Checks and build
 

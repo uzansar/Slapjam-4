@@ -275,7 +275,7 @@ export function draw(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamste
       const [first, second] = {
         fire: ['PUT IT', 'OUT!'],
         accounting: ['FEED', 'ACCOUNTING!'],
-        void: ['STABILIZE', 'THE VOID!']
+        void: ['STABILIZE', 'THE BLACK HOLE!']
       }[job.kind]
       taskBanner(101, 66)
       headline(first, 118, Math.min(19, Math.floor(158 / first.length)))

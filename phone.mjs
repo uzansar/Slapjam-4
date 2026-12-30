@@ -126,16 +126,16 @@ try {
   const hazards = async tier => {
     if (!tier) await snap('copier-request')
     await skip('fire')
-    const fires = [[49,116],[130,187],[122,88],[49,207],[90,151]]
+    const fires = [[49,116],[130,187],[122,88],[49,207],[90,151],[132,137]]
     if (!tier) await snap('copier')
-    for (const [x,y] of fires.slice(0, 2+tier)) {
+    for (const [x,y] of fires.slice(0, 3+tier)) {
       await page.mouse.move(x*4,y*4)
       await page.mouse.down()
       if (!tier && x === 49) {
         await clock.fastForward(320)
         await snap('foam')
       }
-      await clock.fastForward(1000)
+      await clock.fastForward(1150)
       await page.mouse.up()
     }
     await phase('result')
@@ -144,7 +144,7 @@ try {
     await skip('accounting')
     await clock.fastForward(400)
     if (!tier) await snap('lunch')
-    for (let i=0; i<3+tier; i++) {
+    for (let i=0; i<7+2*tier; i++) {
       await page.mouse.move(360,1024)
       await page.mouse.down()
       await clock.fastForward(100)
@@ -152,7 +152,7 @@ try {
       await page.mouse.up()
       await clock.fastForward(180)
       if (!tier && !i) await snap('tentacle')
-      await clock.fastForward(620)
+      await clock.fastForward(220)
     }
     await phase('result')
     await clock.fastForward(timing.success)
@@ -163,7 +163,8 @@ try {
       await page.touchscreen.tap(516,912)
       await phase('play')
     }
-    for (let i=0; i<7+2*tier; i++) {
+    await clock.fastForward(300)
+    for (let i=0; i<10+2*tier; i++) {
       // Zero RNG cycles triangle, circle, square, star.
       await page.touchscreen.tap(i % 2 ? 516 : 204, i % 4 < 2 ? 912 : 1136)
       if (tier === 2 && i === 5) await snap('void-progress')
@@ -195,6 +196,24 @@ try {
   assert.equal(await page.textContent('#score'), '27')
   await page.locator('#retry').tap()
   await skip('coffee')
+  // Test a saved difficulty link, timeout, replay, and changing jobs mid-round.
+  await page.goto(new URL('?playtest=black-hole&level=4',page.url()).href)
+  const play = page.locator('#playtest button')
+  await play.click()
+  await clock.fastForward(timing.command)
+  await phase('play')
+  assert.equal(await page.getAttribute('#station','data-job'),'void')
+  await snap('practice-black-hole')
+  await clock.fastForward(timing.play)
+  await phase('result')
+  assert.equal(await play.innerText(),'Replay')
+  await play.click()
+  await phase('command')
+  await page.selectOption('[aria-label="Difficulty"]','1')
+  await page.selectOption('[aria-label="Assignment"]','forms')
+  await clock.fastForward(timing.command)
+  await phase('play')
+  await snap('practice-forms')
   console.log('720x1280 touch and mouse run passed, including all nine assignments')
 } finally {
   await browser.close()

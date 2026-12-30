@@ -1,7 +1,7 @@
 import type { Job, Run } from './game'
 
-const hotspots = [[49,116], [130,187], [122,88], [49,207], [90,151]]
-const sprayMs = 850
+const hotspots = [[49,116], [130,187], [122,88], [49,207], [90,151], [132,137]]
+const sprayMs = 1100
 
 export class Fire implements Job {
   readonly kind = 'fire'
@@ -11,7 +11,7 @@ export class Fire implements Job {
   y = 240
 
   constructor(tier: number) {
-    this.fires = hotspots.slice(0, tier + 2).map(([x, y]) => ({ x, y, heat: 1 }))
+    this.fires = hotspots.slice(0, tier + 3).map(([x, y]) => ({ x, y, heat: 1 }))
   }
 
   press(x: number, y: number) {
@@ -67,7 +67,7 @@ export class Accounting implements Job {
   private limit: number
 
   constructor(tier: number, limit = 10000) {
-    this.remaining = Math.min(6, 3 + tier)
+    this.remaining = 7 + tier * 2
     this.limit = limit
   }
 
@@ -98,9 +98,10 @@ export class Accounting implements Job {
       ((this.rise >= 32 && speed >= 0.085) || (this.rise >= 20 && speed >= 0.22))
     this.flight = { x: 90, y: 256, progress: 0, good }
     this.age = 0
+    if (good) this.entry = 0
     // A valid last flick owns the point. Fit its catch inside the time left.
     this.duration = good && this.remaining === 1
-      ? Math.min(420, (this.limit - this.elapsed) * 0.9) : 420
+      ? Math.min(340, (this.limit - this.elapsed) * 0.9) : good ? 340 : 420
     return false
   }
 
@@ -115,19 +116,20 @@ export class Accounting implements Job {
       this.age += ms
       const t = Math.min(1, this.age / this.duration)
       f.progress = t
-      const arc = f.good ? t : Math.sin(t * Math.PI)
+      const rise = Math.min(1, t / 0.52)
+      const pull = Math.max(0, (t - 0.52) / 0.48)
+      const arc = f.good ? rise : Math.sin(t * Math.PI)
       f.x = 90 + Math.max(-54, Math.min(54, this.dx * 0.55)) * arc
-      f.y = f.good ? 90 + 166 * (1 - t) ** 2 : 256 - 90 * arc
+      f.y = f.good ? 90 + 166 * (1 - rise) ** 2 + 95 * pull ** 2 : 256 - 90 * arc
+      if (f.good) this.entry = pull
       if (this.age + 0.000001 < this.duration) return
-      ms = Math.max(0, this.age - this.duration)
       this.flight = null
       if (f.good) {
         this.remaining--
         this.item = this.next
-        this.entry = 0
+        this.entry = 1
       }
     }
-    this.entry = Math.min(1, this.entry + ms / 180)
   }
 }
 
@@ -140,13 +142,14 @@ export class VoidTask implements Job {
 
   constructor(tier: number, random = Math.random) {
     const ids = [Math.floor(random() * 4)]
-    while (ids.length < 7 + 2 * tier) {
+    while (ids.length < 10 + 2 * tier) {
       ids.push((ids[ids.length - 1] + 1 + Math.floor(random() * 3)) % 4)
     }
     this.sequence = ids
   }
 
   press(x: number, y: number) {
+    if (this.flash > 0) return false
     const id = Number(x >= 90) + 2 * Number(y >= 256)
     if (Math.abs(x - (id % 2 ? 129 : 51)) > 36 ||
         Math.abs(y - (id >= 2 ? 284 : 228)) > 25) return false
@@ -155,7 +158,7 @@ export class VoidTask implements Job {
       this.wrong = -1
     } else {
       this.wrong = id
-      this.flash = 170
+      this.flash = 300
     }
     return true
   }
