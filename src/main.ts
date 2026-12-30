@@ -1,3 +1,4 @@
+import { soundFrame } from './effects'
 import { finishShift, openPanel } from './desk'
 import { bindRadio, setMusicActive } from './music'
 import { vortex } from './hazard-art'
@@ -233,6 +234,7 @@ function render() {
       retry.focus({ preventScroll: true })
     }
   }
+  soundFrame(run)
   if (!station.hidden) draw(run)
 }
 

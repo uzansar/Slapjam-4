@@ -1,3 +1,4 @@
+import { cycleLevel, levelName } from './effects'
 import './desk.css'
 import { employee } from './employee'
 import { cycleMusic, musicLabel } from './music'
@@ -95,16 +96,23 @@ const later: Record<string, [string,string]> = {
 }
 
 export function openPanel(id: string, best: number) {
-  const page = ['keyboard','mouse','monitor'].includes(id) ? 'settings' : id
+  const page = id === 'monitor' ? 'settings' : id
   panel.dataset.page = page
   if (page === 'handbook') handbook()
   else if (page === 'id-badge' || page === 'signature') identity(best, page === 'signature')
   else if (page === 'trophy') leaderboard()
   else if (page === 'settings') {
     heading.textContent = 'CompanyOS'
-    body.innerHTML = '<small>CONTROL PANEL / AUDIO</small><h2>Settings</h2><button id="level"></button><p>Tap to cycle volume. Press M to mute or restore.</p>'
+    body.innerHTML = '<small>CONTROL PANEL / AUDIO</small><h2>Settings</h2><button id="level"></button><p>Tap to cycle volume. M mutes or restores music.</p>'
     body.querySelector('button')!.onclick = cycleMusic
     updateMusic()
+    for (const key of ['effects','voices'] as const) {
+      const button = document.createElement('button')
+      const label = () => { button.textContent = key.toUpperCase() + ' ' + levelName(key).toUpperCase() }
+      button.onclick = () => { cycleLevel(key); label() }
+      label()
+      body.querySelector('p')!.before(button)
+    }
   } else {
     const [title, message] = later[page]
     heading.textContent = title

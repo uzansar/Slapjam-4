@@ -39,8 +39,6 @@ export const menuProps: MenuProp[] = [
   { id: 'id-badge', label: 'PROFILE', left: 34.5, top: 70.5, width: 12.0, height: 6.5, align: 'center' },
   { id: 'handbook', label: 'HOW TO PLAY', left: 0.0, top: 75.5, width: 21.5, height: 10.5, align: 'left' },
   { id: 'trophy', label: 'LEADERBOARDS', left: 6.5, top: 86.0, width: 19.5, height: 11.5, align: 'left' },
-  { id: 'keyboard', label: 'SETTINGS', left: 23.0, top: 78.5, width: 41.0, height: 7.0, align: 'center' },
-  { id: 'mouse', label: 'SETTINGS', left: 63.5, top: 78.5, width: 17.5, height: 8.0, align: 'center' },
   { id: 'monitor', label: 'SETTINGS', left: 28.5, top: 86.0, width: 39.0, height: 14.0, align: 'center' },
   { id: 'mug', label: 'COSMETICS', left: 81.0, top: 74.0, width: 18.0, height: 10.5, align: 'right' },
   { id: 'telephone', label: 'MULTIPLAYER', left: 69.5, top: 85.5, width: 29.0, height: 13.0, align: 'right' },

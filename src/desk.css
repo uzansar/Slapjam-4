@@ -97,10 +97,15 @@ body:has(#panel[open]) .menu-prop::after { opacity: 0; }
 #panel[data-page=mug] header { background: #703e34; }
 #panel[data-page=telephone] article { background: #cef5db; }
 #sign-score {
-  position: absolute;
-  top: 132cqw;
-  left: 12%;
-  width: 76%;
-  background: #fff0a5; border: .5cqw dashed #87233b; padding: 1.5cqw 0; color: #87233b;
+  margin-top: 2cqw;
+  width: 100%;
+  background: #fff0a5; border: .5cqw dashed #87233b; padding: 1cqw 0; color: #87233b;
   font: bold 4cqw 'Courier New',monospace; text-decoration: underline; cursor: pointer;
 }
+
+#dismissal article:has(#sign-score:not([hidden])) {
+  height: 118cqw;
+  margin-block: 7cqw 5cqw;
+}
+
+#panel[data-page=settings] #panel-body button { width: 100%; margin-bottom: 3cqw; }

@@ -42,4 +42,4 @@ Press Start 2P is bundled locally under the [SIL Open Font License](public/font-
 
 ## Desk controls
 
-Tap the radio or use the computer to cycle music volume. M mutes or restores. Open the handbook for rules, the ID for a local display name and statistics, or the trophy for the top ten finished shifts in this browser. Signing your first dismissal is optional. Calendar, mug and telephone preview future features. Escape closes panels.
+Tap the radio to cycle music volume. Only the monitor opens Settings, with independent music, effects and character noise levels. M mutes or restores. Open the handbook for rules, the ID for a local display name and statistics, or the trophy for the top ten finished shifts in this browser. Signing your first dismissal is optional. Calendar, mug and telephone preview future features. Escape closes panels.

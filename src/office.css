@@ -277,3 +277,8 @@ canvas {
   clip-path: polygon(3% 0, 28% 0, 28% 27%, 62% 27%, 62% 70%, 100% 70%,
     100% 82%, 51% 82%, 51% 44%, 3% 44%);
 }
+
+/* Reveal the unoutlined keyboard and mouse from the room underneath. */
+#menu-outlines {
+  clip-path: polygon(0 0,100% 0,100% 100%,0 100%,0 85.5%,81% 85.5%,81% 78.5%,22% 78.5%,22% 85.5%,0 85.5%);
+}
