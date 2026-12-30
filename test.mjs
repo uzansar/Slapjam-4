@@ -1,3 +1,4 @@
+import { Accounting, Fire, VoidTask, tickAssignment } from './src/hazards.ts'
 import { Deck, Folders, Signal, Hamster } from './src/assignments.ts'
 import { Phone } from './src/phone.ts'
 import test from 'node:test'
@@ -314,4 +315,126 @@ test('lab prompt holds still and a catch must precede the ten-second deadline', 
     assert.equal(run.score, Number(elapsed < 10000))
     assert.equal(run.strikes, Number(elapsed === 10000))
   }
+})
+
+function hazardRun(job) {
+  const run = new Run(0, () => job)
+  run.tick(0, true)
+  run.tick(timing.command)
+  return run
+}
+
+test('hazards scale to four tiers and void sequences are injectable', () => {
+  for (let i = 0; i < 4; i++) {
+    assert.equal(new Fire(i).fires.length, 2 + i)
+    assert.equal(new Accounting(i).remaining, 3 + i)
+    assert.deepEqual(new VoidTask(i, () => 0).sequence,
+      Array.from({ length: 7 + i * 2 }, (_, j) => j % 4))
+  }
+})
+
+test('fire keeps partial cooling, stops on cancel, and scores mid-sweep', () => {
+  const fire = new Fire(0)
+  const run = hazardRun(fire)
+  const t = timing.command
+  fire.press(73, 116)
+  run.release(t + 425, true)
+  run.tick(t + 1000)
+  assert.equal(fire.fires[0].heat, 0.5)
+  assert.equal(fire.held, false)
+  fire.press(49, 116)
+  tickAssignment(run, t + 1425)
+  fire.move(130, 187)
+  tickAssignment(run, t + 2274)
+  assert.equal(run.score, 0)
+  tickAssignment(run, t + 2275)
+  assert.equal(run.score, 1)
+  assert.equal(fire.held, false)
+})
+
+test('fire completion before zero survives a delayed frame, exactly zero times out', () => {
+  for (const end of [9999, 10000]) {
+    const fire = new Fire(0)
+    const run = hazardRun(fire)
+    fire.press(49, 116)
+    run.release(timing.command + 850)
+    run.tick(timing.command + end - 850)
+    fire.press(130, 187)
+    tickAssignment(run, timing.command + 10010)
+    assert.equal(run.score, Number(end < 10000))
+    assert.equal(run.strikes, Number(end === 10000))
+  }
+})
+
+test('weak or slow throws bounce back, cancelled throws stay put, diagonal flicks count', () => {
+  const a = new Accounting(0)
+  for (const [x, y, ms] of [[90, 250, 20], [90, 211, 1000], [170, 230, 80]]) {
+    assert.ok(a.press(90, 256))
+    a.move(x, y)
+    a.advance(ms)
+    a.release(false)
+    a.advance(210)
+    assert.equal(a.flight.good, false)
+    assert.equal(a.flight.y, 166)
+    assert.equal(a.press(90, 256), false)
+    a.advance(210)
+    assert.equal(a.flight, null)
+    assert.equal(a.remaining, 3)
+    assert.equal(a.item, 0)
+  }
+  a.press(90, 256)
+  a.move(55, 205)
+  a.release(true)
+  assert.equal(a.flight, null)
+  a.press(90, 256)
+  a.move(55, 205)
+  a.advance(140)
+  a.release(false)
+  a.advance(410)
+  assert.ok(a.flight.good && a.flight.y < 91)
+  a.advance(10)
+  assert.equal(a.entry, 0)
+  assert.equal(a.item, 1)
+  assert.equal(a.remaining, 2)
+  a.advance(180)
+  assert.equal(a.entry, 1)
+})
+
+test('last catch wins after flight, even when a valid flick has only 1ms left', () => {
+  for (const end of [2000, 9999, 10000]) {
+    const a = new Accounting(0)
+    const run = hazardRun(a)
+    for (const at of [120, 900, end]) {
+      run.tick(timing.command + at - 120)
+      assert.ok(a.press(90, 256))
+      a.move(90, 175)
+      run.release(timing.command + at)
+    }
+    assert.equal(run.score, 0)
+    tickAssignment(run, timing.command + end + 420)
+    assert.equal(run.score, Number(end < 10000))
+    assert.equal(run.strikes, Number(end === 10000))
+  }
+})
+
+test('void ignores gaps and retains progress on a 170ms error flash', () => {
+  const v = new VoidTask(0, () => 0)
+  const run = hazardRun(v)
+  assert.equal(v.press(90, 256), false)
+  v.press(51, 228)
+  run.release(timing.command)
+  v.press(51, 284)
+  run.release(timing.command)
+  run.tick(timing.command + 169)
+  assert.equal(v.wrong, 2)
+  assert.equal(v.index, 1)
+  run.tick(timing.command + 170)
+  assert.equal(v.wrong, -1)
+  for (const id of [1,2,3,0,1,2]) {
+    assert.equal(run.score, 0)
+    v.press(id % 2 ? 129 : 51, id >= 2 ? 284 : 228)
+    run.release(timing.command + 170)
+  }
+  assert.equal(run.score, 1)
+  assert.equal(run.strikes, 0)
 })

@@ -6,7 +6,7 @@ A portrait browser game for [Slapjam #4](https://itch.io/jam/slapjam-ai-4). Ten 
 
 ![Approved office, coffee station and tired intern concept](docs/references/Office-v1.png)
 
-## Play the six assignments
+## Play the nine assignments
 
 Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 5184 --strictPort` and open [the office](http://localhost:5184/).
 
@@ -17,9 +17,12 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 5184 --strictPort
 5. FIX THE SIGNAL! Drag sideways or rotate a knob. Release when its light turns green to lock it.
 6. CATCH THE HAMSTER! Tap the moving hamster once before time runs out. Missed crossings give another chance.
 7. FILE THE FOLDERS! Drag the large folder into the matching drawer. Match the tab colour and pattern.
-8. Each completed job earns one point. Only timeouts count against you. The third timeout ends employment. Choose REAPPLY FOR INTERNSHIP to start a fresh run.
+8. PUT IT OUT! Hold on a flame to spray foam. Sweep across the copier until every flame is out.
+9. FEED ACCOUNTING! Flick the item in the middle up over the partition. A short throw goes back in the queue.
+10. STABILIZE THE VOID! Tap the four shape buttons in the order shown above the black hole. Mistakes leave completed lights on.
+11. Each completed job earns one point. Only timeouts count against you. The third timeout ends employment. Choose REAPPLY FOR INTERNSHIP to start a fresh run.
 
-Use touch or mouse for all six assignments. The desk and coworker request return between jobs.
+Use touch or mouse for all nine assignments. The desk and next request return between jobs.
 
 ## Checks and build
 
@@ -27,6 +30,6 @@ Use touch or mouse for all six assignments. The desk and coworker request return
 - With Chrome installed and the dev server running, `node office.mjs` checks loading, retry, layout and activation. `node phone.mjs` exercises the full loop with touch and mouse at 720×1280. Browser checks save screenshots in `test-results/` and accept a server URL as their first argument.
 - `npm run build` type-checks and builds into `dist/` with relative paths. Use `npm run preview` to serve that build locally.
 
-Run timing and HR live in `src/game.ts`. The task rules live in `src/coffee.ts`, `src/forms.ts` `src/phone.ts` and `src/assignments.ts`. The desk papers and green stamp are drawn in `src/forms-art.ts`. Tune the mug and coffee controls in `src/paint.ts`. The office uses the placement variables in `src/office.css`.
+Run timing and HR live in `src/game.ts`. The task rules live in `src/coffee.ts`, `src/forms.ts`, `src/phone.ts`, `src/assignments.ts` and `src/hazards.ts`. The desk papers and green stamp are drawn in `src/forms-art.ts`. Tune the mug and coffee controls in `src/paint.ts`. The office uses the placement variables in `src/office.css`.
 
 Press Start 2P is bundled locally under the [SIL Open Font License](public/font-license.txt).

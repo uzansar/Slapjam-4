@@ -1,6 +1,6 @@
-# Current build · six assignments
+# Current build · nine assignments
 
-The desk returns between assignments. Cycle through coffee, paperwork, phone repair, signal, hamster and filing, with ten full playable seconds for each. Keep the shared score top left, stopwatch centered and HR top right. A completed assignment earns one point. A timeout earns one strike.
+The desk returns between assignments. Cycle through coffee, paperwork, phone repair, signal, hamster, filing, copier fire, Accounting and the void, with ten full playable seconds for each. Keep the shared score top left, stopwatch centered and HR top right. A completed assignment earns one point. A timeout earns one strike.
 
 ## Coffee
 Hold the droplet to fill the cup and the spiral to correct an overshoot. Release inside the band. The first tuning pass uses 6.4 seconds for a full pour, 7.5 seconds for suction and a target from 65% to 73%. Test both edges and a recovery from completely full.
@@ -18,6 +18,11 @@ Match 5/7/9/11 shuffled folders one at a time to fixed patterned drawers. Each o
 
 ## Hamster lab
 Catch one hamster with a tap or click. The four tiers use 2/3/4/4 shelves and 1350/1180/1050/950 ms per crossing. A miss drops an empty container for 230 ms. A successful catch freezes the run and shows the hamster facing the player behind glass. Check the shelf contact line and the edge catches during the 720×1280 browser run.
+
+## Workplace hazards
+- Extinguish 2/3/4/5 fires. Retain partial cooling between presses. Keep all cleared sites out.
+- Throw 3/4/5/6 objects over the partition. Show only the tentacles and make short throws recoverable.
+- Enter 7/9/11/13 symbols in reading order with the same four buttons. Randomise the sequence. Keep correct entries on an incorrect press.
 
 ## Review
 Compare first-time and repeat play at phone size. Look for legibility of the droplet, suction, stamp and swipe cues. Verify deadline, cancellation, retry and dialogue skipping before advancing to the next assignment.

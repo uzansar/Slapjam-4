@@ -123,6 +123,55 @@ try {
     await clock.fastForward(timing.success - 450)
   }
 
+  const hazards = async tier => {
+    if (!tier) await snap('copier-request')
+    await skip('fire')
+    const fires = [[49,116],[130,187],[122,88],[49,207],[90,151]]
+    if (!tier) await snap('copier')
+    for (const [x,y] of fires.slice(0, 2+tier)) {
+      await page.mouse.move(x*4,y*4)
+      await page.mouse.down()
+      if (!tier && x === 49) {
+        await clock.fastForward(320)
+        await snap('foam')
+      }
+      await clock.fastForward(1000)
+      await page.mouse.up()
+    }
+    await phase('result')
+    await clock.fastForward(timing.success)
+    if (!tier) await snap('lunch-request')
+    await skip('accounting')
+    await clock.fastForward(400)
+    if (!tier) await snap('lunch')
+    for (let i=0; i<3+tier; i++) {
+      await page.mouse.move(360,1024)
+      await page.mouse.down()
+      await clock.fastForward(100)
+      await page.mouse.move(i%2 ? 200 : 520,504)
+      await page.mouse.up()
+      await clock.fastForward(180)
+      if (!tier && !i) await snap('tentacle')
+      await clock.fastForward(620)
+    }
+    await phase('result')
+    await clock.fastForward(timing.success)
+    if (!tier) await snap('void-request')
+    await skip('void')
+    if (!tier) {
+      await snap('void')
+      await page.touchscreen.tap(516,912)
+      await phase('play')
+    }
+    for (let i=0; i<7+2*tier; i++) {
+      // Zero RNG cycles triangle, circle, square, star.
+      await page.touchscreen.tap(i % 2 ? 516 : 204, i % 4 < 2 ? 912 : 1136)
+      if (tier === 2 && i === 5) await snap('void-progress')
+    }
+    await phase('result')
+    await clock.fastForward(timing.success)
+  }
+
   for (const tier of [0, 1, 2]) {
     await skip('coffee')
     await pour([4400, 5100, 5700][tier])
@@ -132,6 +181,7 @@ try {
     await signal(tier)
     await lab(tier + 2)
     await folders(5 + tier * 2)
+    await hazards(tier)
   }
   for (const job of ['coffee', 'forms', 'phone']) {
     await skip(job)
@@ -142,10 +192,10 @@ try {
     }
   }
   await phase('end')
-  assert.equal(await page.textContent('#score'), '18')
+  assert.equal(await page.textContent('#score'), '27')
   await page.locator('#retry').tap()
   await skip('coffee')
-  console.log('720x1280 touch and mouse run passed, including 2/3/4 shelf captures')
+  console.log('720x1280 touch and mouse run passed, including all nine assignments')
 } finally {
   await browser.close()
 }

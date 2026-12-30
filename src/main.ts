@@ -1,3 +1,4 @@
+import { Fire, Accounting, VoidTask, tickAssignment, type Hazard } from './hazards'
 import { Deck, Folders, Signal, Hamster, labels } from './assignments'
 import { labImages } from './assignment-art'
 import { Phone } from './phone'
@@ -8,7 +9,7 @@ import './station.css'
 import { Coffee, type Action } from './coffee'
 import { Forms, memos, swipeDistance } from './forms'
 import { sheet, stamp } from './forms-art'
-import { Run } from './game'
+import { Run, timing } from './game'
 import { draw, buttons } from './paint'
 
 const get = (id: string) => document.getElementById(id)!
@@ -27,13 +28,16 @@ for (const [id, asset] of Object.entries({
 }
 
 type Control = Action | 'stamp' | 'sheet'
-type Assignment = Coffee | Forms | Phone | Folders | Signal | Hamster
+type Assignment = Coffee | Forms | Phone | Folders | Signal | Hamster | Hazard
 const briefs = {
   coffee: ['manager', "You're the intern?", 'Coffee.', 'Fill the cup', 'Unauthorized distribution of decaffeinated beverages.'],
   forms: ['manager','Please review','these forms.', 'Stamp the forms', 'We have received your resignation in triplicate.'],
   phone: ['it',"I'm IT. I think.",'Fix the phone?', 'Connect the phone', 'Your position has been disconnected.'],
   folders: ['manager','You know our','filing system, right?', 'File the folders', 'Your employment has been filed under Past Tense.'],
   signal: ['it','It worked','yesterday.', 'Fix the signal', 'Your contract is experiencing technical difficulties.'],
+  fire: ['it','I think we have a slight issue','with the photocopier.', 'Put it out', 'Your employment went up in smoke.'],
+  accounting: ['offscreen',"It's lunchtime.",'', 'Feed accounting', 'Accounting has removed you from payroll.'],
+  void: ['scientist',"The desktop model's",'acting up.', 'Stabilize the void', 'Company no longer exists.'],
   hamster: ['scientist','Who signed','this?', 'Catch the hamster', 'Your position has been filled by the hamster.']
 }
 let run: Run<Assignment> | undefined
@@ -81,10 +85,12 @@ function requestJob(job: Assignment) {
   get('paperwork').hidden = job.kind === 'coffee' || job.kind === 'hamster'
   get('stamp').hidden = get('sheet').hidden = !forms
   const speech = get('speech')
+  speech.dataset.job = job.kind
   const emphasis = document.createElement('strong')
   emphasis.textContent = second
   emphasis.style.fontSize = second.length > 17 ? '3.8cqw' : ''
-  speech.replaceChildren(first, emphasis)
+  if (second) speech.replaceChildren(first + (job.kind === 'fire' || job.kind === 'void' ? ' ' : ''), emphasis)
+  else speech.replaceChildren(first)
   speech.focus({ preventScroll: true })
 }
 
@@ -116,7 +122,7 @@ function render() {
 
 function update() {
   if (!run) return
-  run.tick(performance.now())
+  tickAssignment(run, performance.now())
   render()
   if (run.phase !== 'end') frame = requestAnimationFrame(update)
 }
@@ -132,9 +138,9 @@ function start() {
   const papers = new Deck(memos.length)
   const files = new Deck(labels.length)
   run = new Run<Assignment>(performance.now(), index => {
-    const repeat = Math.floor(index / 6)
+    const repeat = Math.floor(index / 9)
     const tier = Math.min(repeat, 3)
-    switch (index % 6) {
+    switch (index % 9) {
       case 0: return new Coffee(1, repeat)
       case 1: {
         const order = papers.draw(Math.min(4 + repeat*2,10), introSeen ? undefined : 0)
@@ -143,7 +149,10 @@ function start() {
       case 2: return new Phone([3,4,4,5][tier], (variant + repeat) % 3, tier === 2)
       case 3: return new Signal(tier)
       case 4: return new Hamster(tier)
-      default: return new Folders(files.draw(5 + 2*tier))
+      case 5: return new Folders(files.draw(5 + 2*tier))
+      case 6: return new Fire(tier)
+      case 7: return new Accounting(tier, timing.play)
+      default: return new VoidTask(tier, Math.random)
     }
   })
   update()
@@ -193,7 +202,9 @@ function press(action: Control, id: number | string) {
 function release(id: number | string | null, cancel: boolean) {
   if (owner === null || owner !== id || !run) return
   owner = null
-  run.release(performance.now(), cancel)
+  const now = performance.now()
+  if (run.job.kind === 'fire') tickAssignment(run, now)
+  run.release(now, cancel)
   render()
 }
 
@@ -258,9 +269,9 @@ const surface = get('surface')
 function interact(e: PointerEvent, down: boolean) {
   if (!run || run.phase !== 'play' || (down ? owner !== null : owner !== e.pointerId)) return
   const job = run.job
-  if (job.kind !== 'folders' && job.kind !== 'signal' && job.kind !== 'hamster') return
+  if (job.kind === 'coffee' || job.kind === 'forms' || job.kind === 'phone') return
   const now = performance.now()
-  run.tick(now)
+  tickAssignment(run, now)
   if (run.phase !== 'play') return render()
   const bounds = station.getBoundingClientRect()
   const x = (e.clientX-bounds.left)*180/bounds.width
@@ -270,7 +281,7 @@ function interact(e: PointerEvent, down: boolean) {
     owner = e.pointerId
     surface.setPointerCapture(e.pointerId)
   } else job.move(x,y)
-  if (job.kind === 'hamster') {
+  if (job.kind === 'hamster' || job.kind === 'void') {
     owner = null
     run.release(now)
   }

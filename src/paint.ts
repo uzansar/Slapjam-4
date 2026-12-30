@@ -1,3 +1,5 @@
+import type { Hazard } from './hazards'
+import { drawHazard } from './hazard-art'
 import type { Folders, Signal, Hamster } from './assignments'
 import { drawFolders, drawSignal, drawHamster } from './assignment-art'
 import type { Phone } from './phone'
@@ -185,7 +187,7 @@ function stars(t: number) {
   }
 }
 
-function hud(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamster>) {
+function hud(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamster | Hazard>) {
   // Stopwatch
   const seconds = run.phase === 'result' ? (run.won ? null : 0) : Math.ceil(run.remaining / 1000)
   const accent = seconds === null ? '#64ff93' : seconds <= 3 ? '#ff5261' : gold
@@ -247,9 +249,11 @@ function taskBanner(y: number, height: number) {
   pill(6, y + 2, 168, height - 4, 4, '#413a78')
 }
 
-export function draw(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamster>) {
+export function draw(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamster | Hazard>) {
   ctx.clearRect(0, 0, 180, 320)
   const job = run.job
+  const hazard = job.kind === 'fire' || job.kind === 'accounting' || job.kind === 'void'
+  if (hazard) drawHazard(job, run.elapsed)
   if (run.phase === 'end') {
     if (job.kind === 'hamster') drawHamster(job, 0)
     return
@@ -260,14 +264,23 @@ export function draw(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamste
   else if (job.kind === 'phone') drawPhone(job, run.elapsed)
   else if (job.kind === 'forms') {
     drawForms(job, run.elapsed, run.phase === 'play')
-  } else {
+  } else if (job.kind === 'coffee') {
     liquid(job, run.elapsed)
     button('pour', job.held === 'pour')
     button('siphon', job.held === 'siphon')
   }
   hud(run)
   if (run.phase === 'command') {
-    if (job.kind === 'folders' || job.kind === 'signal' || job.kind === 'hamster') {
+    if (hazard) {
+      const [first, second] = {
+        fire: ['PUT IT', 'OUT!'],
+        accounting: ['FEED', 'ACCOUNTING!'],
+        void: ['STABILIZE', 'THE VOID!']
+      }[job.kind]
+      taskBanner(101, 66)
+      headline(first, 118, Math.min(19, Math.floor(158 / first.length)))
+      headline(second, 147, Math.min(21, Math.floor(158 / second.length)))
+    } else if (job.kind === 'folders' || job.kind === 'signal' || job.kind === 'hamster') {
       const [first, second] = { folders: ['FILE THE','FOLDERS!'], signal: ['FIX THE','SIGNAL!'], hamster: ['CATCH THE','HAMSTER!'] }[job.kind]
       taskBanner(101,66)
       headline(first,118,17)
@@ -289,9 +302,15 @@ export function draw(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamste
   } else if (run.phase === 'result') {
     if (run.won) {
       const phrase = praise[(run.score - 1) % praise.length]
-      // Leave the caught pose and glass clear on every shelf.
-      const y = job.kind === 'hamster' && job.y < 140 ? 204 : job.kind === 'forms' ? 145 : 82
+      // Keep praise off the sequence, catch, and extinguished hotspots.
+      let y = 82
+      if (job.kind === 'forms') y = 145
+      if (job.kind === 'hamster' && job.y < 140) y = 204
+      if (job.kind === 'fire') y = 66
+      if (job.kind === 'accounting') y = 205
+      if (job.kind === 'void') y = 155
       headline(phrase, y, Math.min(23, Math.floor(160 / phrase.length)))
+      if (hazard) return
       if (job.kind === 'hamster') {
         star(32, y - 26, 5)
         star(142, y + 26, 4)
