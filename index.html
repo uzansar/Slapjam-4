@@ -8,7 +8,7 @@
 <body>
   <main id="office">
     <img id="room" alt="A smiling intern seated behind an office desk.">
-    <div id="menu">
+    <div id="menu" tabindex="-1">
       <img id="menu-outlines" alt="" aria-hidden="true">
       <img id="title" alt="Intern, Effective Immediately">
       <p id="load-error" role="alert" hidden>Could not load the game.</p>
@@ -22,7 +22,7 @@
         </svg>
         <span>CLOCK IN</span>
       </button>
-      <div id="replay-intro" class="menu-prop" data-label="REPLAY INTRO" data-align="right" data-tip="below" aria-hidden="true">
+      <button id="replay-intro" type="button" class="menu-prop" data-label="REPLAY INTRO" data-align="right" data-tip="below" aria-label="Replay intro">
         <svg viewBox="0 0 19 19" shape-rendering="crispEdges">
           <path fill="#fffef5" d="M2 0h15v1h1v1h1v15h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1Z"/>
           <path fill="#250b45" d="M2 1h15v1h1v15h-1v1H2v-1H1V2h1Z"/>
@@ -30,9 +30,40 @@
           <path fill="#fffef1" d="M2 2h15v13H2Z"/>
           <path fill="#250b45" d="M8 5h1v9H8v-1H7v-1H6v-1H5v-1H4V9h1V8h1V7h1V6h1ZM14 5h1v9h-1v-1h-1v-1h-1v-1h-1v-1h-1V9h1V8h1V7h1V6h1Z"/>
         </svg>
-      </div>
+      </button>
       <div id="menu-props" aria-hidden="true"></div>
     </div>
+    <section id="intro" aria-label="Opening intro" hidden>
+      <img id="intro-scene" alt="Intern in student dorm room">
+      <div id="intro-envelope" aria-hidden="true">
+        <svg viewBox="0 0 16 10" shape-rendering="crispEdges">
+          <path fill="#200e41" d="M1 0h14v1h1v8h-1v1H1V9H0V1h1Z"/>
+          <path fill="#fffef5" d="M1 1h14v8H1Z"/>
+          <path fill="#bfbfe4" d="M1 2h1v1h1v1h1v1h2v1h4V5h2V4h1V3h1V2h1v1h-1v1h-1v1h-1v1h-2v1H6V6H4V5H3V4H2V3H1Z"/>
+          <path fill="#d31d3c" d="M7 4h2v2H7Z"/>
+        </svg>
+      </div>
+      <div id="intro-burst" aria-hidden="true"></div>
+      <div id="intro-letter-wrap">
+        <article id="intro-letter">
+          <p id="intro-letter-brand">COMPANY CO.</p>
+          <h2>CONGRATULATIONS!<br>YOU'RE HIRED!</h2>
+          <p class="letter-meta">Position: Intern<br>Department: All of Them</p>
+          <div id="intro-stamp">START DATE &bull; RIGHT NOW!</div>
+        </article>
+      </div>
+      <p id="intro-bubble"></p>
+      <div id="intro-wipe" aria-hidden="true"></div>
+      <button id="skip-intro" type="button" aria-label="Skip intro" data-label="SKIP">
+        <svg viewBox="0 0 19 19" shape-rendering="crispEdges">
+          <path fill="#fffef5" d="M2 0h15v1h1v1h1v15h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1Z"/>
+          <path fill="#250b45" d="M2 1h15v1h1v15h-1v1H2v-1H1V2h1Z"/>
+          <path fill="#dcd5b8" d="M2 2h15v15H2Z"/>
+          <path fill="#fffef1" d="M2 2h15v13H2Z"/>
+          <path fill="#250b45" d="M4 5h1v1h1v1h1v1h1v1h1v1H8v1H7v1H6v1H5v1H4ZM10 5h1v1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v1h-1Z"/>
+        </svg>
+      </button>
+    </section>
     <div id="request" hidden>
       <div id="behind-desk">
         <div id="scientist-crop">

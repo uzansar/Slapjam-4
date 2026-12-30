@@ -1,0 +1,277 @@
+#intro {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #171434;
+  z-index: 20;
+}
+
+#intro-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transition: filter 180ms ease-out;
+}
+
+#intro[data-beat="letter-read"] #intro-scene,
+#intro[data-beat="letter-reveal"] #intro-scene {
+  filter: brightness(0.45);
+}
+
+/* White Company Co. envelope sliding under the right dorm door */
+#intro-envelope {
+  position: absolute;
+  left: 76%;
+  top: 67.5%;
+  width: 14%;
+  aspect-ratio: 16 / 10;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(120%, -18%) scale(0.8);
+}
+
+#intro[data-beat="dorm-envelope"] #intro-envelope {
+  opacity: 1;
+  animation: envelope-slide 650ms steps(8, end) forwards;
+}
+
+#intro[data-beat="dorm-surprise"] #intro-envelope {
+  opacity: 1;
+  transform: translate(-18%, 12%) scale(1);
+}
+
+@keyframes envelope-slide {
+  0% {
+    opacity: 0;
+    transform: translate(120%, -18%) scale(0.75);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-18%, 12%) scale(1);
+  }
+}
+
+#intro-envelope svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Offer Letter close-up */
+#intro-letter-wrap {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  padding: 12% 7% 28%;
+  pointer-events: none;
+}
+
+#intro[data-beat="letter-read"] #intro-letter-wrap,
+#intro[data-beat="letter-reveal"] #intro-letter-wrap {
+  display: grid;
+}
+
+#intro-letter {
+  position: relative;
+  width: 100%;
+  background: #fffef1;
+  color: #250b45;
+  padding: 4.5cqw 4.5cqw 5.5cqw;
+  text-align: center;
+  box-shadow:
+    0 -1cqw #250b45, 0 1cqw #250b45,
+    -1cqw 0 #250b45, 1cqw 0 #250b45,
+    0 2.4cqw #17143488;
+  transition: transform 260ms steps(5, end);
+}
+
+#intro[data-beat="letter-reveal"] #intro-letter {
+  transform: translateY(-10%) scale(1.06);
+  animation: letter-shake 220ms steps(2, end) 2;
+}
+
+@keyframes letter-shake {
+  0% { transform: translate(-1.5%, -10%) scale(1.06); }
+  50% { transform: translate(1.5%, -9.5%) scale(1.06); }
+  100% { transform: translate(0, -10%) scale(1.06); }
+}
+
+#intro-letter-brand {
+  margin: 0 0 3.2cqw;
+  padding-bottom: 2.2cqw;
+  border-bottom: 0.7cqw solid #250b45;
+  font-size: 3.1cqw;
+  letter-spacing: 0.2cqw;
+  color: #5669b1;
+}
+
+#intro-letter h2 {
+  margin: 0 0 3.4cqw;
+  font-size: 4.2cqw;
+  line-height: 1.55;
+  color: #250b45;
+}
+
+#intro-letter .letter-meta {
+  margin: 0 0 4.5cqw;
+  font-size: 2.6cqw;
+  line-height: 1.9;
+  color: #5b4875;
+}
+
+#intro-stamp {
+  display: inline-block;
+  padding: 2.2cqw 3.2cqw;
+  background: #fffef5;
+  color: #d31d3c;
+  border: 0.9cqw solid #d31d3c;
+  font-size: 3.4cqw;
+  line-height: 1.4;
+  transform: rotate(-4deg);
+  box-shadow: 0 0.7cqw #250b4544;
+  opacity: 0.22;
+  transition: opacity 120ms steps(2, end), transform 180ms steps(4, end);
+}
+
+#intro[data-beat="letter-reveal"] #intro-stamp {
+  opacity: 1;
+  transform: rotate(-5deg) scale(1.12);
+}
+
+/* Comic radial burst behind the stamp reveal */
+#intro-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    repeating-conic-gradient(
+      from 0deg at 50% 56%,
+      #ffe62444 0deg 8deg,
+      transparent 8deg 20deg
+    );
+}
+
+#intro[data-beat="letter-reveal"] #intro-burst {
+  opacity: 1;
+}
+
+/* Intern speech bubble at bottom of Offer Letter */
+#intro-bubble {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 5.5%;
+  margin: 0;
+  padding: 3.4cqw 3cqw 3cqw;
+  background: #fffef1;
+  color: #250b45;
+  text-align: center;
+  font-size: 3.2cqw;
+  line-height: 1.65;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 -1cqw #250b45, 0 1cqw #250b45,
+    -1cqw 0 #250b45, 1cqw 0 #250b45,
+    0 2cqw #17143466;
+}
+
+#intro[data-beat="letter-read"] #intro-bubble,
+#intro[data-beat="letter-reveal"] #intro-bubble {
+  opacity: 1;
+}
+
+#intro[data-beat="letter-reveal"] #intro-bubble {
+  font-size: 4.1cqw;
+  color: #d31d3c;
+}
+
+/* Horizontal speed-line smash-cut wipe into the main menu */
+#intro-wipe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    #73e8d8 0 6%,
+    #fffef5 6% 10%,
+    #ffe624 10% 13%,
+    #73e8d8 13% 20%
+  );
+  transform: translateX(100%);
+}
+
+#intro[data-beat="smash-cut"] #intro-wipe {
+  opacity: 1;
+  animation: smash-wipe 320ms steps(6, end) forwards;
+}
+
+@keyframes smash-wipe {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0%); }
+}
+
+/* Top-right SKIP button (only interactive control during intro) */
+#skip-intro {
+  position: absolute;
+  top: 1.3%;
+  right: 2.0%;
+  width: 10.5%;
+  min-width: 44px;
+  min-height: 44px;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  z-index: 30;
+}
+
+#skip-intro svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#skip-intro:focus-visible {
+  outline: 0.9cqw solid #250b45;
+  outline-offset: 0.6cqw;
+  box-shadow: 0 0 0 1cqw #ffe624;
+}
+
+#skip-intro::after {
+  content: attr(data-label);
+  position: absolute;
+  top: calc(100% + 1.4cqw);
+  right: 0;
+  padding: 1.5cqw 2cqw 1.2cqw;
+  background: #fffef1;
+  color: #250b45;
+  font: 2.4cqw/1 "Press Start 2P", monospace;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 -0.55cqw #250b45, 0 0.55cqw #250b45,
+    -0.55cqw 0 #250b45, 0.55cqw 0 #250b45,
+    0 -1.1cqw #ffe624, 0 1.1cqw #ffe624,
+    -1.1cqw 0 #ffe624, 1.1cqw 0 #ffe624;
+}
+
+@media (hover: hover) {
+  #skip-intro:hover::after {
+    opacity: 1;
+  }
+}

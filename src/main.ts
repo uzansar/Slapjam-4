@@ -1,6 +1,7 @@
 import { vortex } from './hazard-art'
 import { createShift, jobs } from './progression'
 import { createRecords } from './records'
+import { IntroPlayer, introAssets } from './intro'
 import { ClockInPlayer, menuProps, officeAssets } from './clockin'
 import { Fire, Accounting, VoidTask, tickAssignment, type Hazard } from './hazards'
 import { Deck, Folders, Signal, Hamster, labels } from './assignments'
@@ -9,6 +10,7 @@ import { Phone } from './phone'
 import { board } from './phone-art'
 import '@fontsource/press-start-2p/latin.css'
 import './office.css'
+import './intro.css'
 import './station.css'
 import { Coffee, type Action } from './coffee'
 import { Forms, memos, swipeDistance } from './forms'
@@ -43,6 +45,17 @@ const clockInImages = officeAssets.frames.map(src => {
   image.src = src
   return image
 })
+const introImages = introAssets.map(src => {
+  const image = new Image()
+  image.src = src
+  return image
+})
+const introEl = get('intro')
+const introScene = get('intro-scene') as HTMLImageElement
+introScene.src = introAssets[0]
+const introBubble = get('intro-bubble')
+const skipIntro = get('skip-intro') as HTMLButtonElement
+const replayIntro = get('replay-intro') as HTMLButtonElement
 
 const propsLayer = get('menu-props')
 for (const prop of menuProps) {
@@ -61,6 +74,56 @@ for (const prop of menuProps) {
   propsLayer.append(el)
 }
 const clockInAnim = new ClockInPlayer()
+const introAnim = new IntroPlayer()
+
+function showMenu() {
+  introAnim.cancel()
+  introEl.hidden = true
+  delete introEl.dataset.beat
+  menu.hidden = false
+  menu.classList.remove('fading')
+  room.src = officeAssets.frames[0]
+  menu.focus({ preventScroll: true })
+}
+
+function playIntro() {
+  clockInAnim.cancel()
+  menu.hidden = true
+  menu.classList.remove('fading')
+  introEl.hidden = false
+  introAnim.start(
+    performance.now(),
+    beat => {
+      introEl.dataset.beat = beat
+      switch (beat) {
+        case 'dorm-idle':
+        case 'dorm-envelope':
+          introScene.src = introAssets[0]
+          break
+        case 'dorm-surprise':
+          introScene.src = introAssets[1]
+          break
+        case 'dorm-open':
+          introScene.src = introAssets[2]
+          break
+        case 'letter-read':
+          introScene.src = introAssets[2]
+          introBubble.textContent = "Oh... I don't even remember applying for this one. This is amazing!"
+          break
+        case 'letter-reveal':
+          introScene.src = introAssets[2]
+          introBubble.textContent = 'WAIT... RIGHT NOW?!'
+          break
+        case 'dorm-scramble':
+        case 'smash-cut':
+          introScene.src = introAssets[3]
+          break
+      }
+    },
+    showMenu
+  )
+}
+skipIntro.onclick = () => introAnim.skip()
 
 type Control = Action | 'stamp' | 'sheet'
 type Assignment = Coffee | Forms | Phone | Folders | Signal | Hamster | Hazard
@@ -230,22 +293,28 @@ function start(animate = false) {
 }
 retry.onclick = () => start(false)
 
+const isPlaytest = import.meta.env.DEV && new URLSearchParams(location.search).has('playtest')
+
 // Decode every scene before a player can start the run or skip the request.
 Promise.all([
   vortex.decode(),
+  ...introImages.map(image => image.decode()),
   ...clockInImages.map(image => image.decode()),
   ...labImages.map(image => image.decode()),
   ...Array.from(document.images, image => image.decode()),
   document.fonts.load('16px "Press Start 2P"')
 ]).then(() => {
   clockIn.onclick = () => { if (!clockInAnim.running) start(true) }
-  if (import.meta.env.DEV && new URLSearchParams(location.search).has('playtest')) {
+  replayIntro.onclick = () => { if (!clockInAnim.running) playIntro() }
+  if (isPlaytest) {
     import('./playtest').then(({mount}) => {
       completed = mount(selection => {
         practice = selection
         start(false)
       })
     })
+  } else {
+    playIntro()
   }
 }, () => {
   get('load-error').hidden = false
@@ -256,6 +325,7 @@ Promise.all([
 // Only a fresh down on an enabled control can start a hold.
 window.addEventListener('pointerdown', e => {
   const target = e.target as Element
+  if (introAnim.running) return
   if (clockInAnim.running && !target.closest('#clock-in, #playtest')) {
     clockInAnim.skip()
     return
