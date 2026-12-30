@@ -376,7 +376,7 @@ function glyph(id:number,x:number,y:number,r:number,color:string) {
 export const vortex = new Image()
 vortex.src = './art/vortex.png'
 
-function containment(job:VoidTask){
+function containment(){
   rect(0,0,180,320,'#71e0d3')
   for(let x=8;x<180;x+=40)rect(x,0,2,200,'#46b6b9')
   rect(0,74,180,160,'#11304c')
@@ -391,15 +391,11 @@ function containment(job:VoidTask){
   box(33,99,114,107,'#503078',10)
   box(37,103,106,100,'#2b174d',8)
   for(const [x,y] of [[51,126],[119,120],[124,175],[62,182],[83,117],[134,139]])star(x,y,2)
-  const size=1-job.index/job.sequence.length
-  if(size<=0)return
-  const halfWidth = Math.round(9 + 42 * size)
-  const halfHeight = Math.round(halfWidth * 2 / 3)
-  ctx.drawImage(vortex, 90-halfWidth, 153-halfHeight, 2*halfWidth, 2*halfHeight)
+  ctx.drawImage(vortex, 39, 119, 102, 68)
 }
 
 function drawVoid(job:VoidTask){
-  containment(job)
+  containment()
   box(3,50,174,61,teal,6)
   rect(9,52,162,3,mint)
   box(7,55,166,52,navy,4)
