@@ -62,6 +62,10 @@ const clockInAnim = new ClockInPlayer()
 
 type Control = Action | 'stamp' | 'sheet'
 type Assignment = Coffee | Forms | Phone | Folders | Signal | Hamster | Hazard
+function shiftTime(seconds: number) {
+  return Math.floor(seconds / 60) + 'm ' + String(seconds % 60).padStart(2, '0') + 's'
+}
+
 const briefs = {
   coffee: ['manager', "You're the intern?", 'Coffee.', 'Fill the cup', 'Unauthorized distribution of decaffeinated beverages.'],
   forms: ['manager','Please review','these forms.', 'Stamp the forms', 'We have received your resignation in triplicate.'],
@@ -146,11 +150,11 @@ function render() {
       const seconds = Math.floor(run.employed / 1000)
       records.record(run.score, seconds)
       get('best-score').textContent = String(records.score)
-      get('longest').textContent = records.seconds + 's'
+      get('longest').textContent = shiftTime(records.seconds)
       get('new-best').hidden = !newBest
       get('reason').textContent = briefs[run.job.kind][4]
       get('score').textContent = String(run.score)
-      get('duration').textContent = seconds + 's'
+      get('duration').textContent = shiftTime(seconds)
       retry.focus({ preventScroll: true })
     }
   }

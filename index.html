@@ -51,20 +51,23 @@
       <button id="sheet" aria-label="Swipe approved form or press an arrow key" tabindex="-1"></button>
     </div>
     <div id="dismissal" hidden>
-      <article>
-        <header>COMPANY CO.</header>
-        <h1>TERMINATED</h1>
+      <article aria-labelledby="notice">
+        <header>COMPANY CO.<small>HUMAN RESOURCES</small></header>
+        <h1 id="notice">TERMINATED</h1>
+        <p>Dear Intern,</p>
         <p>Your employment has been terminated effective immediately.</p>
+        <h2>REASON FOR DISMISSAL</h2>
         <p id="reason"></p>
         <dl>
-          <dt>Score</dt><dd id="score"></dd>
+          <dt>Tasks completed</dt><dd id="score"></dd>
           <dt>Personal best</dt><dd id="best-score"></dd>
           <dt>Time employed</dt><dd id="duration"></dd>
           <dt>Longest shift</dt><dd id="longest"></dd>
         </dl>
         <p id="new-best" hidden>NEW PERSONAL BEST!</p>
-        <button id="retry">REAPPLY FOR INTERNSHIP</button>
       </article>
+      <button id="retry">REAPPLY FOR INTERNSHIP</button>
+      <a href="./">MAIN MENU</a>
     </div>
   </section>
   <script type="module" src="./src/main.ts"></script>
