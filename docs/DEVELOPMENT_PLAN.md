@@ -1,6 +1,6 @@
 # Current build · six assignments
 
-The desk returns between assignments. Cycle through coffee, paperwork, phone repair, filing, signal and hamster, with ten full playable seconds for each. Keep the shared score top left, stopwatch centered and HR top right. A completed assignment earns one point. A timeout earns one strike.
+The desk returns between assignments. Cycle through coffee, paperwork, phone repair, signal, hamster and filing, with ten full playable seconds for each. Keep the shared score top left, stopwatch centered and HR top right. A completed assignment earns one point. A timeout earns one strike.
 
 ## Coffee
 Hold the droplet to fill the cup and the spiral to correct an overshoot. Release inside the band. The first tuning pass uses 6.4 seconds for a full pour, 7.5 seconds for suction and a target from 65% to 73%. Test both edges and a recovery from completely full.
@@ -14,7 +14,7 @@ Use the hamster memo on the first ever stamp, then shuffle the 24 memos. Tap the
 Rotate cable tiles clockwise to carry the signal across the board. All tiles turn. Any jack-to-jack connection wins. Boards run 3×3, 4×4, 4×4 and 5×5 with 3, 4, 6 and 7 intended turns respectively.
 
 ## Filing, signal and hamster
-Match 5/7/9/11 shuffled folders to fixed patterned drawers. Drag or rotate 2/2/3/4 dials until each locks green.
+Match 5/7/9/11 shuffled folders one at a time to fixed patterned drawers. Each of the 2/2/3/4 dials starts upright with a hidden target. Drag or turn, then release on green to lock.
 
 ## Hamster lab
 Catch one hamster with a tap or click. The four tiers use 2/3/4/4 shelves and 1350/1180/1050/950 ms per crossing. A miss drops an empty container for 230 ms. A successful catch freezes the run and shows the hamster facing the player behind glass. Check the shelf contact line and the edge catches during the 720×1280 browser run.

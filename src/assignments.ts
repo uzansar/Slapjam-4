@@ -45,7 +45,7 @@ export function drawer(x: number, y: number) {
 type Folder = { name: string, color: number }
 export class Folders implements Job {
   readonly kind = 'folders'
-  slots: (Folder | undefined)[]
+  get current() { return this.queue[0] }
   queue: Folder[]
   active = -1
   x = 0
@@ -53,22 +53,19 @@ export class Folders implements Job {
   constructor(names: number[], rng = Math.random) {
     const colors = new Deck(4,rng)
     this.queue = names.map(id => ({name: labels[id], color: colors.draw(1)[0]}))
-    this.slots = this.queue.splice(0, 3)
   }
   advance() {}
   press(x: number, y: number) {
-    const i = Math.floor(x / 60)
-    if (y < 229 || y > 308 || !this.slots[i]) return false
-    this.active = i
+    if (x < 22 || x > 158 || y < 226 || y > 309 || !this.current) return false
+    this.active = 0
     this.move(x, y)
     return true
   }
   move(x: number, y: number) { this.x = x; this.y = y }
   release(cancel: boolean) {
-    const i = this.active
+    if (!cancel && this.active >= 0 && this.current?.color === drawer(this.x, this.y)) this.queue.shift()
     this.active = -1
-    if (!cancel && this.slots[i]?.color === drawer(this.x, this.y)) this.slots[i] = this.queue.shift()
-    return this.slots.every(slot => !slot)
+    return !this.queue.length
   }
 }
 
@@ -79,16 +76,25 @@ export class Signal implements Job {
   private lastX = 0
   private lastY = 0
   private mode = ''
+  roll = 0
+  error(i: number) {
+    const dial = this.dials[i]
+    return dial ? Math.max(0, Math.abs(dial.value - dial.goal) - 0.25) : 0
+  }
   constructor(tier: number, rng = Math.random) {
+    const first = rng() < 0.5 ? -1 : 1
     const count = [2,2,3,4][tier]
     this.dials = Array.from({length: count}, (_, i) => {
-      const sign = rng() < 0.5 ? 1 : -1
-      const goal = (rng() - 0.5) * 1.2
+      const sign = i === 0 ? first : i === 1 ? -first : rng() < 0.5 ? -1 : 1
+      const goal = sign * (tier ? 1.35 + rng()*0.8 : 0.85 + rng()*0.7)
       return { x: (i + 0.5) * 164 / count + 8, y: 252,
-        goal, value: goal + sign * (tier ? 1.65 : 1.05), locked: false }
+        goal, value: 0, locked: false }
     })
   }
-  advance() {}
+  advance(ms: number) {
+    const error = this.error(1)
+    this.roll = error ? (this.roll + ms*Math.min(2.5,error)/18)%102 : 0
+  }
   press(x: number, y: number) {
     this.active = this.dials.findIndex(d => !d.locked && Math.abs(d.x-x) < 82/this.dials.length && Math.abs(d.y-y) < 32)
     this.lastX = x
@@ -110,14 +116,14 @@ export class Signal implements Job {
     const delta = this.mode === 'slide' ? dx/22 : Math.atan2(Math.sin(angle),Math.cos(angle))
     this.lastX = x
     this.lastY = y
-    const before = d.value - d.goal
     d.value = Math.max(-2.45,Math.min(2.45,d.value + delta))
-    if (Math.abs(d.value-d.goal) <= 0.22 || before*(d.value-d.goal) <= 0) {
+  }
+  release(cancel: boolean) {
+    const d = this.dials[this.active]
+    if (d && !cancel && !this.error(this.active)) {
       d.value = d.goal
       d.locked = true
     }
-  }
-  release(cancel: boolean) {
     this.active = -1
     return !cancel && this.dials.every(d => d.locked)
   }

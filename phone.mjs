@@ -77,12 +77,9 @@ try {
   const folders = async count => {
     await skip('folders')
     if (count === 5) await snap('folders')
-    // Blue, green, yellow, red repeat. Empty the first slot before the last two.
     for (let n = 0; n < count; n++) {
-      const slot = Math.max(0, n - (count - 3))
-      const item = slot || (n ? n + 2 : 0)
-      const drawer = (item + 1) % 4
-      await drag(30 + slot * 60, 268, drawer % 2 ? 130 : 48, drawer >= 2 ? 169 : 95)
+      const drawer = (n+1)%4
+      await drag(90,268,drawer%2 ? 130 : 48,drawer>=2 ? 169 : 95)
     }
     await phase('result')
     await clock.fastForward(timing.success)
@@ -90,18 +87,13 @@ try {
 
   const signal = async tier => {
     await skip('signal')
-    if (!tier) {
-      await snap('signal')
-      await drag(49,252,20,252)
-      await drag(151,252,131,232)
-      await snap('broadcast')
-    } else {
-      const count = tier + 1
-      for (let i = 0; i < count; i++) {
-        const x = (i + 0.5) * 164 / count + 13
-        await drag(x, 252, x - 36, 252)
-      }
+    if (!tier) await snap('signal')
+    const count = [2,2,3][tier]
+    for(let i=0;i<count;i++){
+      const x = (i+0.5)*164/count+8
+      await drag(x,252,x+(i===1?1:-1)*(tier?30:19),252)
     }
+    if (!tier) await snap('broadcast')
     await phase('result')
     await clock.fastForward(timing.success)
   }
@@ -137,9 +129,9 @@ try {
     await file(4 + tier * 2)
     if (!tier) await snap('it-request')
     await repair(tier)
-    await folders(5 + tier * 2)
     await signal(tier)
     await lab(tier + 2)
+    await folders(5 + tier * 2)
   }
   for (const job of ['coffee', 'forms', 'phone']) {
     await skip(job)

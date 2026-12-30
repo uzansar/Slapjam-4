@@ -35,24 +35,29 @@ export function drawFolders(job:Folders) {
     rect(x+24,y+57,32,6)
     rect(x+26,y+57,28,3,white)
   }
-  function folder(i:number,x:number,y:number) {
-    const item=job.slots[i]
-    if(!item) return
-    pill(x-25,y-29,55,68,3,'#47184477')
-    pill(x-28,y-34,29,18,3,ink)
-    rect(x-26,y-32,25,10,'#ffd276')
-    pill(x-28,y-28,56,64,3,ink)
-    rect(x-26,y-26,52,59,'#e68c43')
-    rect(x-23,y-24,46,14,white)
-    rect(x-26,y-20,52,49,'#ffda83')
-    rect(x-26,y-20,52,2,'#fff5b2')
-    badge(x,y-10,item.color)
-    rect(x-24,y+1,48,24,'#fffae4')
-    item.name.split(' ').forEach((word,j)=>text(word,x,y+6+j*7,Math.min(5.5,46/word.length)))
-    rect(x-22,y+28,44,1,'#eda354')
-  }
-  for(let i=0;i<3;i++) if(job.active!==i) folder(i,30+i*60,268)
-  if(job.active>=0) folder(job.active,job.x,job.y-15)
+  const item = job.current
+  if (!item) return
+  const dragging = job.active >= 0
+  const x = dragging ? job.x : 90
+  const y = dragging ? job.y - 15 : 268
+  ctx.save()
+  ctx.translate(Math.round(x), Math.round(y))
+  if (dragging) ctx.scale(0.62,0.62)
+  pill(-64,-28,136,74,4,'#47184477')
+  pill(-68,-42,54,22,4,ink)
+  rect(-65,-39,48,13,'#ffd276')
+  pill(-68,-32,136,73,4,ink)
+  rect(-65,-29,130,67,'#e68c43')
+  rect(-59,-27,118,14,white)
+  rect(-65,-22,130,55,'#ffda83')
+  rect(-65,-22,130,3,'#fff5b2')
+  badge(-40,-31,item.color)
+  rect(-55,-12,110,39,'#fffae4')
+  const words=item.name.split(' ')
+  const lines=words.length>2 ? [words.slice(0,-1).join(' '),words.at(-1)!] : words
+  lines.forEach((line,j)=>text(line,0,-2+j*18,Math.min(10,102/line.length)))
+  rect(-57,30,114,1,'#eda354')
+  ctx.restore()
 }
 
 function hamster(x:number,y:number,dir:number,walk:number) {
@@ -93,13 +98,13 @@ export function drawSignal(job:Signal,time:number) {
   pill(12,73,156,8,4,'#ffbb65')
   pill(12,80,156,120,15,ink)
   pill(15,83,150,113,12,'#545078')
-  const [snow,roll,tint=0,dark=0] = job.dials.map(d=>Math.abs(d.value-d.goal))
+  const [snow,roll,tint=0,dark=0] = job.dials.map((_,i)=>job.error(i))
   ctx.save()
   ctx.beginPath()
   ctx.rect(20,88,140,102)
   ctx.clip()
   rect(20,88,140,102,'#203054')
-  const shift = roll ? Math.round((time/18*roll)%102) : 0
+  const shift = roll ? Math.round(job.roll) : 0
   for(const y of [88+shift,shift-14]) {
     rect(20,y,140,102,'#53daca')
     for(let i=0;i<8;i++) rect(20+i*18,y+23+i%3*6,15,55,'#33acbd')
@@ -118,11 +123,14 @@ export function drawSignal(job:Signal,time:number) {
     text('EXTRA WORK?',90,y+81,9)
     text('ASK THE INTERN!',90,y+94,8)
   }
-  if(tint) rect(20,88,140,102,'#d025b9aa')
-  if(dark) rect(20,88,140,102,'#100824aa')
+  ctx.globalAlpha = Math.min(0.86,tint*0.39)
+  rect(20,88,140,102,'#d025b9')
+  ctx.globalAlpha = Math.min(0.86,dark*0.39)
+  rect(20,88,140,102,'#100824')
+  ctx.globalAlpha = 1
   for(let y=88;y<190;y+=3) rect(20,y,140,1,'#19153a22')
   let seed = Math.floor(time/60)+1
-  for(let i=0;i<snow*430;i++){
+  for(let i=0;i<Math.min(2.5,snow)*320;i++){
     seed = (seed*16807)%2147483647
     rect(20+seed%140,88+Math.floor(seed/151)%102,5,2,seed%2?white:ink)
   }
@@ -132,7 +140,7 @@ export function drawSignal(job:Signal,time:number) {
   job.dials.forEach(({x,y,value,locked},i)=>{
     const r=job.dials.length===2?22:16
     pill(x-7,207,14,11,5,ink)
-    pill(x-5,209,10,7,3,locked?'#58ff83':'#ff3958')
+    pill(x-5,209,10,7,3,!job.error(i)?'#58ff83':'#ff3958')
     rect(x-3,210,3,2,white)
     for(let j=-5;j<=5;j++) rect(x+Math.sin(j/2)*(r+3)-1,y-Math.cos(j/2)*(r+3),2,2,white)
     pill(x-r,y-r,2*r,2*r,r,ink)

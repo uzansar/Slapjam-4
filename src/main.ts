@@ -141,9 +141,9 @@ function start() {
         return new Forms(repeat, order)
       }
       case 2: return new Phone([3,4,4,5][tier], (variant + repeat) % 3, tier === 2)
-      case 3: return new Folders(files.draw(5 + 2*tier))
-      case 4: return new Signal(tier)
-      default: return new Hamster(tier)
+      case 3: return new Signal(tier)
+      case 4: return new Hamster(tier)
+      default: return new Folders(files.draw(5 + 2*tier))
     }
   })
   update()
@@ -270,7 +270,7 @@ function interact(e: PointerEvent, down: boolean) {
     owner = e.pointerId
     surface.setPointerCapture(e.pointerId)
   } else job.move(x,y)
-  if (job.kind === 'hamster' || (job.kind === 'signal' && job.dials.every(d => d.locked))) {
+  if (job.kind === 'hamster') {
     owner = null
     run.release(now)
   }

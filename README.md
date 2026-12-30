@@ -14,9 +14,9 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 5184 --strictPort
 2. When FILL THE CUP! clears, you have ten seconds. Hold the coral droplet to pour or the blue spiral to pull coffee back up. Release either while the surface is inside the striped band. Short pours stay in the cup.
 3. For STAMP THE FORMS!, tap APPROVE and swipe the stamped sheet in any direction. Repeat until the stack is gone. With a keyboard, press Space or Enter to stamp, then use an arrow key to file the sheet.
 4. CONNECT THE PHONE! Tap cable tiles to rotate clockwise. Join the green and red jacks by any continuous route.
-5. FILE THE FOLDERS! Drag each folder to the drawer with the same colour and pattern.
-6. FIX THE SIGNAL! Drag a knob sideways or turn it around its centre until the light turns green. Tuned knobs lock automatically.
-7. CATCH THE HAMSTER! Tap the moving hamster once before time runs out. Missed crossings give another chance.
+5. FIX THE SIGNAL! Drag sideways or rotate a knob. Release when its light turns green to lock it.
+6. CATCH THE HAMSTER! Tap the moving hamster once before time runs out. Missed crossings give another chance.
+7. FILE THE FOLDERS! Drag the large folder into the matching drawer. Match the tab colour and pattern.
 8. Each completed job earns one point. Only timeouts count against you. The third timeout ends employment. Choose REAPPLY FOR INTERNSHIP to start a fresh run.
 
 Use touch or mouse for all six assignments. The desk and coworker request return between jobs.
