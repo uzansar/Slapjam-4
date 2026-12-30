@@ -62,7 +62,7 @@ try {
     }
     await page.locator('#request').waitFor({ state: 'visible' })
     assert.ok(await button.isHidden() && await page.locator('#title').isHidden())
-    assert.ok((await room.getAttribute('src'))?.endsWith('clockin-5.png'))
+    assert.match(await room.getAttribute('src') ?? '', /clockin-5(-blink)?\.png$/)
     assert.ok(await page.locator('#manager').isVisible())
     assert.match(await page.locator('#speech').textContent() ?? '', /^You're the intern\?\s*Coffee\.$/)
     assert.deepEqual(await room.boundingBox(), frame)

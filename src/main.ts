@@ -4,6 +4,7 @@ import { bindRadio, setMusicActive } from './music'
 import { vortex } from './hazard-art'
 import { createShift, jobs } from './progression'
 import { createRecords } from './records'
+import { WalkInPlayer, glanceAssets } from './walkin'
 import { IntroPlayer, introAssets } from './intro'
 import { ClockInPlayer, menuProps, officeAssets } from './clockin'
 import { Fire, Accounting, VoidTask, tickAssignment, type Hazard } from './hazards'
@@ -14,6 +15,7 @@ const phoneDecks = phoneBoards.map(list => new PhoneDeck(list.length))
 import { board } from './phone-art'
 import '@fontsource/press-start-2p/latin.css'
 import './office.css'
+import './walkin.css'
 import './intro.css'
 import './station.css'
 import { Coffee, type Action } from './coffee'
@@ -45,6 +47,11 @@ for (const [id, asset] of Object.entries({
 }
 
 const clockInImages = officeAssets.frames.map(src => {
+  const image = new Image()
+  image.src = src
+  return image
+})
+const glanceImages = Object.values(glanceAssets).map(src => {
   const image = new Image()
   image.src = src
   return image
@@ -85,8 +92,10 @@ for (const prop of menuProps) {
 }
 const clockInAnim = new ClockInPlayer()
 const introAnim = new IntroPlayer()
+const walkIn = new WalkInPlayer()
 
 function showMenu() {
+  walkIn.reset(get('speech'), get)
   setMusicActive(true)
   introAnim.cancel()
   introEl.hidden = true
@@ -207,6 +216,7 @@ function requestJob(job: Assignment) {
   emphasis.style.fontSize = second.length > 17 ? '3.8cqw' : ''
   if (second) speech.replaceChildren(first + (job.kind === 'fire' || job.kind === 'void' ? ' ' : ''), emphasis)
   else speech.replaceChildren(first)
+  walkIn.play(performance.now(), speaker, speech, room, get)
   speech.focus({ preventScroll: true })
 }
 
@@ -221,6 +231,7 @@ function render() {
     controls.hidden = phase !== 'play'
     get('dismissal').hidden = phase !== 'end'
     if (phase === 'request') requestJob(run.job)
+    else walkIn.reset(get('speech'), get)
 
     if (!practice && phase === 'result' && run.won && records.record(run.score)) newBest = true
     if (!practice && phase === 'end') {
@@ -319,6 +330,7 @@ Promise.all([
   vortex.decode(),
   ...introImages.map(image => image.decode()),
   ...clockInImages.map(image => image.decode()),
+  ...glanceImages.map(image => image.decode()),
   ...labImages.map(image => image.decode()),
   ...Array.from(document.images).filter(image => image.getAttribute('src')).map(image => image.decode()),
   document.fonts.load('16px "Press Start 2P"')

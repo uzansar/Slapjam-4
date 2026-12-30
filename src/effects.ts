@@ -22,8 +22,10 @@ export function cycleLevel(key: Channel) {
   volume[key] = (volume[key] + 1) % levels.length
   try { localStorage.setItem('company-co.' + key, String(volume[key])) } catch { /* Session only. */ }
   if (!volume[key]) {
-    if (key === 'voices') clips.get('chatter')?.pause()
-    else {
+    if (key === 'voices') {
+      clips.get('chatter')?.pause()
+      clips.get('accounting-voice')?.pause()
+    } else {
       continuous('')
       setAmbient('', 0)
     }
@@ -33,7 +35,7 @@ export function cycleLevel(key: Channel) {
 
 const clips = new Map<string, HTMLAudioElement>()
 for (const name of [
-  'chatter','countdown','stamp','tick','success','warning','click',
+  'chatter','accounting-voice','countdown','stamp','tick','success','warning','click',
   'catch','swish','folder','lock','static','scurry',
   'pour','siphon','spray','gulp','void-beep','void-err'
 ]) {
@@ -41,6 +43,7 @@ for (const name of [
 }
 const mix: Record<string, number> = {
   chatter: .78,
+  'accounting-voice': .96,
   countdown: 1,
   stamp: .9,
   click: .8,
@@ -87,6 +90,10 @@ function chatter(job: Assignment, elapsed: number) {
     if (getComputedStyle(bubble).opacity === '0') return
     talking = true
     phrase = elapsed
+    if (job.kind === 'accounting') {
+      play('accounting-voice', 1, 'voices')
+      return
+    }
     const rate = job.kind === 'fire' || job.kind === 'phone' ? 1.04 : job.kind === 'hamster' ? .95 : 1
     play('chatter', rate, 'voices')
   } else if (phrase >= 0 && elapsed - phrase >= 420 &&
@@ -171,7 +178,10 @@ document.addEventListener('visibilitychange', () => {
 export function soundFrame(run: Run<Assignment>) {
   const job = run.job
   if (phase !== run.phase || current !== job) {
-    if (phase === 'request') clips.get('chatter')?.pause()
+    if (phase === 'request') {
+      clips.get('chatter')?.pause()
+      clips.get('accounting-voice')?.pause()
+    }
     if (phase === 'play' && current === job && run.won) action(job)
     continuous('')
     setAmbient('', 0)
