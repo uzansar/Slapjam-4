@@ -22,6 +22,8 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 5184 --strictPort
 10. STABILIZE THE BLACK HOLE! Tap the four shape buttons in the order shown above the black hole. Mistakes lock input for 300 ms and leave completed lights on.
 11. Each completed job earns one point. Only timeouts count against you. The third timeout ends employment. Choose REAPPLY FOR INTERNSHIP to start a fresh run.
 
+Coffee always opens the shift. Other games unlock in shuffled groups, with familiar tasks returning before the black hole arrives at assignment 14–16. Each game scales on its own appearances. Personal best and longest completed shift are stored locally for this browser and site. Practice does not affect either record.
+
 Use touch or mouse for all nine assignments. The desk and next request return between jobs.
 
 ## Local playtesting
@@ -34,6 +36,6 @@ Open [the task picker](http://localhost:5184/?playtest) on the dev server. Pick 
 - With Chrome installed and the dev server running, `node office.mjs` checks loading, retry, layout and activation. `node phone.mjs` exercises the full loop with touch and mouse at 720×1280. Browser checks save screenshots in `test-results/` and accept a server URL as their first argument.
 - `npm run build` type-checks and builds into `dist/` with relative paths. Use `npm run preview` to serve that build locally.
 
-Run timing and HR live in `src/game.ts`. The task rules live in `src/coffee.ts`, `src/forms.ts`, `src/phone.ts`, `src/assignments.ts` and `src/hazards.ts`. The desk papers and green stamp are drawn in `src/forms-art.ts`. Tune the mug and coffee controls in `src/paint.ts`. The office uses the placement variables in `src/office.css`.
+Scheduling and local records live in `src/progression.ts` and `src/records.ts`. Run timing and HR live in `src/game.ts`. The task rules live in `src/coffee.ts`, `src/forms.ts`, `src/phone.ts`, `src/assignments.ts` and `src/hazards.ts`. The desk papers and green stamp are drawn in `src/forms-art.ts`. Tune the mug and coffee controls in `src/paint.ts`. The office uses the placement variables in `src/office.css`.
 
 Press Start 2P is bundled locally under the [SIL Open Font License](public/font-license.txt).

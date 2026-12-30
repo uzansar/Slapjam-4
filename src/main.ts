@@ -1,3 +1,5 @@
+import { createShift, jobs } from './progression'
+import { createRecords } from './records'
 import { Fire, Accounting, VoidTask, tickAssignment, type Hazard } from './hazards'
 import { Deck, Folders, Signal, Hamster, labels } from './assignments'
 import { labImages } from './assignment-art'
@@ -43,6 +45,8 @@ const briefs = {
 let run: Run<Assignment> | undefined
 let owner: number | string | null = null
 let frame = 0
+const records = createRecords()
+let newBest = false
 
 function requestJob(job: Assignment) {
   const forms = job.kind === 'forms'
@@ -106,10 +110,16 @@ function render() {
     get('dismissal').hidden = phase !== 'end'
     if (phase === 'request') requestJob(run.job)
 
-    if (phase === 'end') {
+    if (!practice && phase === 'result' && run.won && records.record(run.score)) newBest = true
+    if (!practice && phase === 'end') {
+      const seconds = Math.floor(run.employed / 1000)
+      records.record(run.score, seconds)
+      get('best-score').textContent = String(records.score)
+      get('longest').textContent = records.seconds + 's'
+      get('new-best').hidden = !newBest
       get('reason').textContent = briefs[run.job.kind][4]
       get('score').textContent = String(run.score)
-      get('duration').textContent = Math.floor(run.employed / 1000) + 's'
+      get('duration').textContent = seconds + 's'
       retry.focus({ preventScroll: true })
     }
   }
@@ -137,25 +147,27 @@ function start() {
   cancelAnimationFrame(frame)
   get('menu').hidden = true
   request.hidden = false
+  newBest = false
+  const next = createShift()
   const variant = Math.floor(Math.random() * 3)
   const papers = new Deck(memos.length)
   const files = new Deck(labels.length)
-  run = new Run<Assignment>(performance.now(), index => {
-    const repeat = practice?.tier ?? Math.floor(index / 9)
+  run = new Run<Assignment>(performance.now(), () => {
+    const {kind, repeat} = practice ? {kind: jobs[practice.job], repeat: practice.tier} : next()
     const tier = Math.min(repeat, 3)
-    switch (practice?.job ?? index % 9) {
-      case 0: return new Coffee(1, repeat)
-      case 1: {
+    switch (kind) {
+      case 'coffee': return new Coffee(1, repeat)
+      case 'forms': {
         const order = papers.draw(Math.min(4 + repeat*2,10), repeat === 0 ? 0 : undefined)
         return new Forms(repeat, order)
       }
-      case 2: return new Phone([3,4,4,5][tier], (variant + repeat) % 3, tier === 2)
-      case 3: return new Signal(tier)
-      case 4: return new Hamster(tier)
-      case 5: return new Folders(files.draw(5 + 2*tier))
-      case 6: return new Fire(tier)
-      case 7: return new Accounting(tier, timing.play)
-      default: return new VoidTask(tier, Math.random)
+      case 'phone': return new Phone([3,4,4,5][tier], (variant + repeat) % 3, tier === 2)
+      case 'signal': return new Signal(tier)
+      case 'hamster': return new Hamster(tier)
+      case 'folders': return new Folders(files.draw(5 + 2*tier))
+      case 'fire': return new Fire(tier)
+      case 'accounting': return new Accounting(tier, timing.play)
+      case 'void': return new VoidTask(tier, Math.random)
     }
   })
   if (practice && !practice.dialogue) {

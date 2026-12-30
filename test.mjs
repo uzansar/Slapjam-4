@@ -1,3 +1,5 @@
+import { createShift, jobs } from './src/progression.ts'
+import { createRecords } from './src/records.ts'
 import { Accounting, Fire, VoidTask, tickAssignment } from './src/hazards.ts'
 import { Deck, Folders, Signal, Hamster } from './src/assignments.ts'
 import { Phone } from './src/phone.ts'
@@ -443,4 +445,44 @@ test('void ignores gaps and retains progress on a 300ms input lock', () => {
   }
   assert.equal(run.score, 1)
   assert.equal(run.strikes, 0)
+})
+
+test('shift paces introductions, respects cooldowns and advances each task separately', () => {
+  const orders = new Set()
+  for (let seed=0;seed<300;seed++) {
+    let state=seed
+    const next = createShift(() => ((state = (Math.imul(state,1664525)+1013904223) >>> 0) / 2**32))
+    const seen = []
+    for (let i=0;i<58;i++) {
+      const {kind,repeat} = next()
+      assert.equal(repeat,seen.filter(k=>k===kind).length)
+      assert.ok(!seen.slice(-2).includes(kind))
+      if (!seen.includes('void')) assert.ok(repeat<3)
+      if (kind==='hamster') assert.ok(seen.includes('forms'))
+      assert.ok(!['formsfolders','foldersforms'].includes(seen.at(-1)+kind))
+      seen.push(kind)
+    }
+    assert.equal(seen[0],'coffee')
+    assert.deepEqual(new Set(seen.slice(0,3)),new Set(jobs.slice(0,3)))
+    assert.deepEqual(new Set(seen.slice(0,8)),new Set(jobs.slice(0,6)))
+    assert.deepEqual(new Set(seen.slice(0,13)),new Set(jobs.slice(0,8)))
+    assert.ok([13,14,15].includes(seen.indexOf('void')))
+    for (let i=13;i<58;i+=9) assert.equal(new Set(seen.slice(i,i+9)).size,9)
+    orders.add(seen.slice(0,13).join(','))
+  }
+  assert.ok(orders.size>100)
+})
+
+test('records persist independently and tolerate ties, damaged and unavailable storage', () => {
+  let data = 'bad json'
+  const storage = () => ({getItem:()=>data,setItem:(_,v)=>{ data=v }})
+  const best = createRecords(storage)
+  assert.equal(best.record(7,60),true)
+  assert.equal(best.record(7,80),false)
+  assert.equal(best.record(4,70),false)
+  const again = createRecords(storage)
+  assert.deepEqual([again.score,again.seconds],[7,80])
+  const blocked = createRecords(()=>{throw Error('blocked')})
+  assert.ok(blocked.record(3,30))
+  assert.equal(blocked.score,3)
 })

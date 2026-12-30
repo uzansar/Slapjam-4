@@ -108,3 +108,5 @@
 }
 
 #surface { position: absolute; inset: 0; touch-action: none; cursor: pointer; }
+
+#new-best { color: #046653; text-align: center; margin: -2cqw 0 4cqw; }

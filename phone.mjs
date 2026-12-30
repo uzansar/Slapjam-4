@@ -63,8 +63,8 @@ try {
   const repair = async tier => {
     await skip('phone')
     if (!tier) await snap('switchboard')
-    const cells = [[0,4,8], [0,5,10,15], [0,2,6,9,10,15]][tier]
-    const size = tier ? 4 : 3
+    const cells = [[0,4,8], [0,5,10,15], [0,2,6,9,10,15], [0,6,11,13,9,14,24]][tier]
+    const size = [3,4,4,5][tier]
     for (const i of cells) {
       const x = 15 + (i % size + 0.5) * 150 / size
       const y = 107 + (Math.floor(i / size) + 0.5) * 150 / size
@@ -88,7 +88,7 @@ try {
   const signal = async tier => {
     await skip('signal')
     if (!tier) await snap('signal')
-    const count = [2,2,3][tier]
+    const count = [2,2,3,4][tier]
     for(let i=0;i<count;i++){
       const x = (i+0.5)*164/count+8
       await drag(x,252,x+(i===1?1:-1)*(tier?30:19),252)
@@ -123,7 +123,7 @@ try {
     await clock.fastForward(timing.success - 450)
   }
 
-  const hazards = async tier => {
+  const fire = async tier => {
     if (!tier) await snap('copier-request')
     await skip('fire')
     const fires = [[49,116],[130,187],[122,88],[49,207],[90,151],[132,137]]
@@ -140,6 +140,8 @@ try {
     }
     await phase('result')
     await clock.fastForward(timing.success)
+  }
+  const accounting = async tier => {
     if (!tier) await snap('lunch-request')
     await skip('accounting')
     await clock.fastForward(400)
@@ -156,6 +158,8 @@ try {
     }
     await phase('result')
     await clock.fastForward(timing.success)
+  }
+  const blackHole = async tier => {
     if (!tier) await snap('void-request')
     await skip('void')
     if (!tier) {
@@ -173,27 +177,38 @@ try {
     await clock.fastForward(timing.success)
   }
 
-  for (const tier of [0, 1, 2]) {
-    await skip('coffee')
-    await pour([4400, 5100, 5700][tier])
-    await file(4 + tier * 2)
-    if (!tier) await snap('it-request')
-    await repair(tier)
-    await signal(tier)
-    await lab(tier + 2)
-    await folders(5 + tier * 2)
-    await hazards(tier)
+  // Follow the game rather than assuming a fixed rotation.
+  const handlers = {
+    coffee: async tier => { await skip('coffee'); await pour([4400,5100,5700,6400][tier]) },
+    forms: tier => file(4 + tier*2),
+    phone: repair, signal, hamster: tier => lab(Math.min(4,2+tier)),
+    folders: tier => folders(5 + tier*2), fire, accounting, void: blackHole
   }
-  for (const job of ['coffee', 'forms', 'phone']) {
-    await skip(job)
+  const counts = {}
+  for (let i = 0; i < 22; i++) {
+    const job = await page.getAttribute('#station','data-job')
+    if (!i) assert.equal(job,'coffee')
+    if (job === 'phone' && !counts.phone) await snap('it-request')
+    const repeat = counts[job] ?? 0
+    await handlers[job](Math.min(3,repeat))
+    counts[job] = repeat + 1
+  }
+  assert.equal(Object.keys(counts).length,9)
+  for (let i=0;i<3;i++) {
+    await skip(await page.getAttribute('#station','data-job'))
     await clock.fastForward(timing.play)
-    if (job !== 'phone') {
+    if (i < 2) {
       await phase('result')
       await clock.fastForward(timing.warning)
     }
   }
   await phase('end')
-  assert.equal(await page.textContent('#score'), '27')
+  await snap('personal-best')
+  assert.equal(await page.textContent('#best-score'), '22')
+  assert.ok(await page.isVisible('#new-best'))
+  const record = await page.evaluate(()=>localStorage.getItem('company-co.best.v1'))
+  assert.equal(JSON.parse(record).score,22)
+  assert.equal(await page.textContent('#score'), '22')
   await page.locator('#retry').tap()
   await skip('coffee')
   // Test a saved difficulty link, timeout, replay, and changing jobs mid-round.
@@ -214,6 +229,7 @@ try {
   await clock.fastForward(timing.command)
   await phase('play')
   await snap('practice-forms')
+  assert.equal(await page.evaluate(()=>localStorage.getItem('company-co.best.v1')),record)
   console.log('720x1280 touch and mouse run passed, including all nine assignments')
 } finally {
   await browser.close()

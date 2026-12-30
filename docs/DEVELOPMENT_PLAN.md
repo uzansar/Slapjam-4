@@ -1,6 +1,14 @@
 # Current build · nine assignments
 
-The desk returns between assignments. Cycle through coffee, paperwork, phone repair, signal, hamster, filing, copier fire, Accounting and the black hole, with ten full playable seconds for each. Keep the shared score top left, stopwatch centered and HR top right. A completed assignment earns one point. A timeout earns one strike.
+The desk returns between assignments. Give every task ten full playable seconds. Keep the shared score top left, stopwatch centered and HR top right. A completed assignment earns one point. A timeout earns one strike.
+
+## Shift progression
+1. Open with coffee. Shuffle paperwork and phone repair into positions 2 and 3.
+2. Assignments 4–8 mix signal, hamster and filing with two distinct returning jobs.
+3. Assignments 9–13 mix fire and Accounting with three distinct returning jobs.
+4. Starting at 14, shuffle all nine once per block. Introduce the black hole by 16, before any fourth appearance.
+
+Keep two other tasks between repeats. Never place filing and paperwork together. Count each appearance for its own difficulty, regardless of score or timeout. Playtest mode skips scheduling and record updates. Store best score after wins and longest completed shift on dismissal, locally per browser origin. If storage is unavailable, retain records for the page session.
 
 ## Coffee
 Hold the droplet to fill the cup and the spiral to correct an overshoot. Release inside the band. The first tuning pass uses 6.4 seconds for a full pour, 7.5 seconds for suction and a target from 65% to 73%. Test both edges and a recovery from completely full.
