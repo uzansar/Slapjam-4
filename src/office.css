@@ -181,7 +181,7 @@ canvas {
     var(--mug-left) var(--mug-top), var(--mug-left) var(--desk-line), 0 var(--desk-line));
 }
 
-#it { top: 27%; right: 1.8%; width: 37%; }
+#it, #it-signal, #it-fire { top: 27%; right: 1.8%; width: 37%; }
 #manager {
   top: var(--manager-top);
   right: var(--manager-right);
@@ -243,7 +243,7 @@ canvas {
 }
 
 /* Crop (1,0,780,1950) from the original 783×2009 PNG. */
-#scientist {
+#scientist, #scientist-void {
   left: calc(-100% / 780);
   top: 0;
   width: calc(100% * 783 / 780);

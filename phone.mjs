@@ -189,6 +189,9 @@ try {
   for (let i = 0; i < 22; i++) {
     const job = await page.getAttribute('#station','data-job')
     if (!i) assert.equal(job,'coffee')
+    const portrait = { signal: 'it-signal', fire: 'it-fire', void: 'scientist-void', hamster: 'scientist', phone: 'it' }[job]
+    if (portrait) assert.ok(await page.isVisible('#' + portrait))
+    if (job === 'signal' && !counts.signal) await snap('signal-request')
     if (job === 'phone' && !counts.phone) await snap('it-request')
     const repeat = counts[job] ?? 0
     await handlers[job](Math.min(3,repeat))

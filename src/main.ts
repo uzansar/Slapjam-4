@@ -29,8 +29,9 @@ const menuOutlines = get('menu-outlines') as HTMLImageElement
 
 room.src = officeAssets.frames[0]
 menuOutlines.src = officeAssets.menu
+const portraits = ['manager', 'it', 'it-signal', 'it-fire', 'scientist', 'scientist-void']
 for (const [id, asset] of Object.entries({
-  title: 'title', manager: 'manager', it: 'it', scientist: 'scientist', machine: 'coffee', paperwork: 'paperwork'
+  title: 'title', ...Object.fromEntries(portraits.map(id => [id, id])), machine: 'coffee', paperwork: 'paperwork'
 })) {
   const image = get(id) as HTMLImageElement
   image.src = './art/' + asset + '.png'
@@ -71,10 +72,10 @@ const briefs = {
   forms: ['manager','Please review','these forms.', 'Stamp the forms', 'We have received your resignation in triplicate.'],
   phone: ['it',"I'm IT. I think.",'Fix the phone?', 'Connect the phone', 'Your position has been disconnected.'],
   folders: ['manager','You know our','filing system, right?', 'File the folders', 'Your employment has been filed under Past Tense.'],
-  signal: ['it','It worked','yesterday.', 'Fix the signal', 'Your contract is experiencing technical difficulties.'],
-  fire: ['it','I think we have a slight issue','with the photocopier.', 'Put it out', 'Your employment went up in smoke.'],
+  signal: ['it-signal','It worked','yesterday.', 'Fix the signal', 'Your contract is experiencing technical difficulties.'],
+  fire: ['it-fire','I think we have a slight issue','with the photocopier.', 'Put it out', 'Your employment went up in smoke.'],
   accounting: ['offscreen',"It's lunchtime.",'', 'Feed accounting', 'Accounting has removed you from payroll.'],
-  void: ['scientist',"The black hole's",'acting up.', 'Stabilize the black hole', 'Company no longer exists.'],
+  void: ['scientist-void',"The black hole's",'acting up.', 'Stabilize the black hole', 'Company no longer exists.'],
   hamster: ['scientist','Who signed','this?', 'Catch the hamster', 'Your position has been filled by the hamster.']
 }
 let run: Run<Assignment> | undefined
@@ -87,7 +88,7 @@ function requestJob(job: Assignment) {
   const forms = job.kind === 'forms'
   const phone = job.kind === 'phone'
   const [speaker, first, second, title] = briefs[job.kind]
-  for (const id of ['manager','it','scientist']) get(id).hidden = speaker !== id
+  for (const id of portraits) get(id).hidden = speaker !== id
   get('surface').hidden = forms || phone || job.kind === 'coffee'
   const grid = get('grid')
   grid.hidden = !phone
