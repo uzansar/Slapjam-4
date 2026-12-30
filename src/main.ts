@@ -152,16 +152,17 @@ function start() {
   const variant = Math.floor(Math.random() * 3)
   const papers = new Deck(memos.length)
   const files = new Deck(labels.length)
-  run = new Run<Assignment>(performance.now(), () => {
-    const {kind, repeat} = practice ? {kind: jobs[practice.job], repeat: practice.tier} : next()
-    const tier = Math.min(repeat, 3)
+  run = new Run<Assignment>(performance.now(), (_, previousWon) => {
+    const {kind, appearance, tier} = practice
+      ? {kind: jobs[practice.job], appearance: practice.tier, tier: practice.tier}
+      : next(previousWon)
     switch (kind) {
-      case 'coffee': return new Coffee(1, repeat)
+      case 'coffee': return new Coffee(1, tier)
       case 'forms': {
-        const order = papers.draw(Math.min(4 + repeat*2,10), repeat === 0 ? 0 : undefined)
-        return new Forms(repeat, order)
+        const order = papers.draw(4 + tier*2, appearance === 0 ? 0 : undefined)
+        return new Forms(tier, order)
       }
-      case 'phone': return new Phone([3,4,4,5][tier], (variant + repeat) % 3, tier === 2)
+      case 'phone': return new Phone([3,4,4,5][tier], (variant + appearance) % 3, tier === 2)
       case 'signal': return new Signal(tier)
       case 'hamster': return new Hamster(tier)
       case 'folders': return new Folders(files.draw(5 + 2*tier))

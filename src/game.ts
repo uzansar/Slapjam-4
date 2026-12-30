@@ -23,12 +23,12 @@ export class Run<T extends Job> {
   private since: number
   private last: number
   private assignment = 0
-  private makeJob: (index: number) => T
+  private makeJob: (index: number, previousWon: boolean) => T
 
-  constructor(now: number, makeJob: (index: number) => T) {
+  constructor(now: number, makeJob: (index: number, previousWon: boolean) => T) {
     this.start = this.since = this.last = now
     this.makeJob = makeJob
-    this.job = makeJob(this.assignment)
+    this.job = makeJob(this.assignment, false)
   }
 
   get elapsed() { return this.last - this.since }
@@ -70,7 +70,7 @@ export class Run<T extends Job> {
         break
       case 'result':
         if (this.elapsed >= (this.won ? timing.success : timing.warning)) {
-          this.job = this.makeJob(++this.assignment)
+          this.job = this.makeJob(++this.assignment, this.won)
           this.enter('request')
         }
     }

@@ -447,30 +447,74 @@ test('void ignores gaps and retains progress on a 300ms input lock', () => {
   assert.equal(run.strikes, 0)
 })
 
-test('shift paces introductions, respects cooldowns and advances each task separately', () => {
-  const orders = new Set()
-  for (let seed=0;seed<300;seed++) {
+test('introduction pacing, cooldowns and independent win tiers across 10000 shifts', () => {
+  const slots = [0,0,0]
+  let total = 0, preferred = 0
+  for (let seed=0;seed<10000;seed++) {
     let state=seed
-    const next = createShift(() => ((state = (Math.imul(state,1664525)+1013904223) >>> 0) / 2**32))
-    const seen = []
-    for (let i=0;i<58;i++) {
-      const {kind,repeat} = next()
-      assert.equal(repeat,seen.filter(k=>k===kind).length)
+    const next=createShift(()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/2**32))
+    const seen = [], wins = {}, counts = {}
+    let fresh = 0, familiar = 0, won = false
+    for(let i=0;i<32;i++){
+      const {kind,appearance,tier} = next(won)
+      assert.ok(jobs.includes(kind))
+      assert.equal(appearance,counts[kind] ?? 0)
+      assert.equal(tier, Math.min(3,wins[kind] ?? 0))
       assert.ok(!seen.slice(-2).includes(kind))
-      if (!seen.includes('void')) assert.ok(repeat<3)
-      if (kind==='hamster') assert.ok(seen.includes('forms'))
       assert.ok(!['formsfolders','foldersforms'].includes(seen.at(-1)+kind))
+      if (i<19) assert.ok(appearance<3)
+      if (!counts.void) {
+        assert.ok(appearance<2)
+        if(i>=3){
+          fresh = appearance ? 0 : fresh+1
+          familiar = appearance ? familiar+1 : 0
+          assert.ok(fresh<=2 && familiar<=3)
+        }
+      } else if(i<19) {
+        total++
+        if(appearance===1) preferred++
+      }
       seen.push(kind)
+      counts[kind]=appearance+1
+      won=i!==1 && i!==5
+      if(won) wins[kind]=(wins[kind] ?? 0)+1
     }
     assert.equal(seen[0],'coffee')
     assert.deepEqual(new Set(seen.slice(0,3)),new Set(jobs.slice(0,3)))
     assert.deepEqual(new Set(seen.slice(0,8)),new Set(jobs.slice(0,6)))
     assert.deepEqual(new Set(seen.slice(0,13)),new Set(jobs.slice(0,8)))
-    assert.ok([13,14,15].includes(seen.indexOf('void')))
-    for (let i=13;i<58;i+=9) assert.equal(new Set(seen.slice(i,i+9)).size,9)
-    orders.add(seen.slice(0,13).join(','))
+    const index=seen.indexOf('void')
+    assert.ok(index>=13 && index<=15)
+    slots[index-13]++
   }
-  assert.ok(orders.size>100)
+  assert.ok(slots.every(n=>n>3100 && n<3600))
+  assert.ok(preferred/total>0.28)
+})
+
+test('a timeout keeps coffee at level one until the next success', () => {
+  const next = createShift(()=>0)
+  const run = new Run(0, (_,won)=>({
+    ...next(won), advance() {}, release(cancel) { return !cancel }
+  }))
+  assert.equal(run.job.kind, 'coffee')
+  run.tick(0,true)
+  run.tick(timing.command)
+  run.tick(timing.command+timing.play)
+  run.tick(timing.command+timing.play+timing.warning)
+  assert.equal(run.job.kind,'forms')
+  let now = timing.command+timing.play+timing.warning
+  for (let i=0;i<2;i++) {
+    run.tick(now,true)
+    now += timing.command
+    run.tick(now)
+    run.release(now)
+    now += timing.success
+    run.tick(now)
+  }
+  assert.equal(run.job.kind,'coffee')
+  assert.equal(run.job.appearance,1)
+  assert.equal(run.job.tier,0)
+  assert.equal(run.score,2)
 })
 
 test('records persist independently and tolerate ties, damaged and unavailable storage', () => {

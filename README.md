@@ -22,7 +22,7 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 5184 --strictPort
 10. STABILIZE THE BLACK HOLE! Tap the four shape buttons in the order shown above the black hole. Mistakes lock input for 300 ms and leave completed lights on.
 11. Each completed job earns one point. Only timeouts count against you. The third timeout ends employment. Choose REAPPLY FOR INTERNSHIP to start a fresh run.
 
-Coffee always opens the shift. Other games unlock in shuffled groups, with familiar tasks returning before the black hole arrives at assignment 14–16. Each game scales on its own appearances. Personal best and longest completed shift are stored locally for this browser and site. Practice does not affect either record.
+Coffee always opens the shift. Other games unlock in shuffled groups, with familiar tasks returning before the black hole arrives at assignment 14–16. No task appears three times before the black hole. Each game levels up on success only. Later shifts favour less-played jobs. Personal best and longest completed shift are stored locally for this browser and site. Practice does not affect either record.
 
 Use touch or mouse for all nine assignments. The desk and next request return between jobs.
 
