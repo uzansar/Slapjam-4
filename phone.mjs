@@ -34,6 +34,18 @@ try {
     await phase('play')
   }
 
+  const music = page.locator('#soundtrack')
+  await snap('music-menu')
+  await page.locator('#music').tap()
+  assert.equal(await music.evaluate(t => t.paused), true)
+  assert.equal(await page.evaluate(() => localStorage.getItem('company-co.music')), 'off')
+  await page.keyboard.press('m')
+  await music.evaluate(async t => {
+    if (t.paused) throw Error('Music did not resume')
+    if (!t.duration) await new Promise(resolve => t.onloadedmetadata = resolve)
+    t.currentTime = t.duration - 0.25
+  })
+  await page.waitForFunction(() => document.querySelector('#soundtrack').currentTime < 1, null, {polling: 50, timeout: 5000})
   await page.locator('#clock-in').tap()
   await clock.fastForward(1700)
   const pour = async ms => {
@@ -210,6 +222,7 @@ try {
     }
   }
   await phase('end')
+  assert.ok(await music.evaluate(t => t.paused && t.currentTime === 0))
   await snap('personal-best')
   assert.equal(await page.textContent('#best-score'), '22')
   assert.ok(await page.isVisible('#new-best'))
@@ -217,6 +230,7 @@ try {
   assert.equal(JSON.parse(record).score,22)
   assert.equal(await page.textContent('#score'), '22')
   await page.locator('#retry').tap()
+  assert.ok(await music.evaluate(t => !t.paused))
   await skip('coffee')
   // Test a saved difficulty link, timeout, replay, and changing jobs mid-round.
   await page.goto(new URL('?playtest=black-hole&level=4',page.url()).href)

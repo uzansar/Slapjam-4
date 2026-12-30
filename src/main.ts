@@ -1,3 +1,4 @@
+import { setMusicActive } from './music'
 import { vortex } from './hazard-art'
 import { createShift, jobs } from './progression'
 import { createRecords } from './records'
@@ -77,6 +78,7 @@ const clockInAnim = new ClockInPlayer()
 const introAnim = new IntroPlayer()
 
 function showMenu() {
+  setMusicActive(true)
   introAnim.cancel()
   introEl.hidden = true
   delete introEl.dataset.beat
@@ -212,6 +214,7 @@ function render() {
 
     if (!practice && phase === 'result' && run.won && records.record(run.score)) newBest = true
     if (!practice && phase === 'end') {
+      setMusicActive(false)
       const seconds = Math.floor(run.employed / 1000)
       get('best-score').textContent = String(records.score)
       get('new-best').hidden = !newBest
@@ -240,6 +243,7 @@ let practice: Practice | undefined
 let completed: ((won: boolean) => void) | undefined
 
 function start(animate = false) {
+  setMusicActive(true)
   clockInAnim.cancel()
   if (animate) {
     menu.classList.add('fading')

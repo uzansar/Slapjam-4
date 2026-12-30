@@ -6,6 +6,7 @@
   <title>Intern, Effective Immediately</title>
 </head>
 <body>
+  <audio id="soundtrack" src="./company-policy.mp3" loop preload="auto"></audio>
   <main id="office">
     <img id="room" alt="A smiling intern seated behind an office desk.">
     <div id="menu" tabindex="-1">
@@ -21,6 +22,13 @@
           <path fill="#fffef1" d="M3 3h4v1H4v2H3zM55 3h4v3h-1V4h-3z"/>
         </svg>
         <span>CLOCK IN</span>
+      </button>
+      <button id="music" type="button" class="menu-prop" data-align="left" data-tip="below" aria-label="Background music">
+        <svg viewBox="0 0 19 19" aria-hidden="true" shape-rendering="crispEdges">
+          <rect x="1" y="1" width="17" height="17" rx="2" fill="#fffef1" stroke="#250b45" stroke-width="2"/>
+          <path fill="#250b45" d="M7 6l8-2v8h-1v1h-3v-3h2V7L9 8v6H8v1H5v-3h2Z"/>
+          <path class="muted" stroke="#ca2646" stroke-width="2" d="M4 4L15 15"/>
+        </svg>
       </button>
       <button id="replay-intro" type="button" class="menu-prop" data-label="REPLAY INTRO" data-align="right" data-tip="below" aria-label="Replay intro">
         <svg viewBox="0 0 19 19" shape-rendering="crispEdges">
