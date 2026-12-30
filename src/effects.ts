@@ -21,19 +21,50 @@ export function levelName(key: Channel) { return levels[volume[key]] }
 export function cycleLevel(key: Channel) {
   volume[key] = (volume[key] + 1) % levels.length
   try { localStorage.setItem('company-co.' + key, String(volume[key])) } catch { /* Session only. */ }
-  play(key === 'voices' ? 'manager' : 'click', 1, key)
+  if (!volume[key]) {
+    if (key === 'voices') clips.get('chatter')?.pause()
+    else {
+      continuous('')
+      setAmbient('', 0)
+    }
+  }
+  play(key === 'voices' ? 'chatter' : 'click', 1, key)
 }
 
 const clips = new Map<string, HTMLAudioElement>()
-for (const name of ['manager','scientist','it','accounting','stamp','tick','success','warning','click','catch','swish','pour','siphon','spray','gulp']) {
+for (const name of [
+  'chatter','countdown','stamp','tick','success','warning','click',
+  'catch','swish','folder','lock','static','scurry',
+  'pour','siphon','spray','gulp','void-beep','void-err'
+]) {
   clips.set(name, new Audio('./fx/' + name + '.wav'))
 }
-function play(name: string, rate = 1, channel: Channel = 'effects', loop = false) {
+const mix: Record<string, number> = {
+  chatter: .78,
+  countdown: 1,
+  stamp: .9,
+  click: .8,
+  success: .82,
+  warning: .78,
+  swish: .58,
+  folder: .56,
+  lock: .75,
+  static: .45,
+  catch: .88,
+  scurry: .5,
+  pour: .42,
+  siphon: .44,
+  spray: .4,
+  gulp: .78,
+  'void-beep': .72,
+  'void-err': .72,
+}
+function play(name: string, rate = 1, channel: Channel = 'effects', loop = false, scale = 1) {
   const clip = clips.get(name)!
   clip.pause()
-  if (!volume[channel] || document.hidden) return
+  if (!volume[channel] || document.hidden || scale <= 0) return
   clip.currentTime = 0
-  clip.volume = gain[volume[channel]]
+  clip.volume = Math.min(1, gain[volume[channel]] * (mix[name] ?? .75) * scale)
   clip.loop = loop
   clip.preservesPitch = false
   clip.playbackRate = rate
@@ -46,6 +77,7 @@ let seconds = 10
 let talking = false
 let phrase = 0
 let held = ''
+let ambient = ''
 let state = ''
 const bubble = document.getElementById('speech')!
 
@@ -55,19 +87,11 @@ function chatter(job: Assignment, elapsed: number) {
     if (getComputedStyle(bubble).opacity === '0') return
     talking = true
     phrase = elapsed
-    switch (job.kind) {
-      case 'fire': case 'signal': case 'phone':
-        play('it', job.kind === 'fire' ? 1 : 1.13, 'voices')
-        return
-      case 'hamster': case 'void':
-        play('scientist', job.kind === 'void' ? .99 : .82, 'voices')
-        return
-      case 'accounting': play('accounting', .84, 'voices'); return
-      default: play('manager', 1.07, 'voices')
-    }
-  } else if (phrase >= 0 && elapsed - phrase >= 390 &&
+    const rate = job.kind === 'fire' || job.kind === 'phone' ? 1.04 : job.kind === 'hamster' ? .95 : 1
+    play('chatter', rate, 'voices')
+  } else if (phrase >= 0 && elapsed - phrase >= 420 &&
     (job.kind === 'coffee' || job.kind === 'forms' || job.kind === 'folders')) {
-    play('manager', job.kind === 'forms' ? .96 : .82, 'voices')
+    play('chatter', job.kind === 'forms' ? .97 : .92, 'voices')
     phrase = -1
   }
 }
@@ -85,6 +109,8 @@ function progress(job: Assignment): string {
   }
 }
 
+const voidPitch = [.88, 1, 1.16, 1.33]
+
 function action(job: Assignment) {
   const next = progress(job)
   if (state === next) return
@@ -92,14 +118,19 @@ function action(job: Assignment) {
   state = next
   switch (job.kind) {
     case 'forms': play(job.approved ? 'stamp' : 'swish', 1.23); break
-    case 'folders': play('swish'); break
+    case 'folders': play('folder'); break
     case 'phone': play('click'); break
-    case 'signal': play('tick', 1.3); break
-    case 'hamster': play('catch'); break
+    case 'signal': play('lock'); break
+    case 'hamster':
+      if (job.caught) play('catch')
+      break
     case 'accounting': play('gulp'); break
     case 'void':
-      if (job.wrong >= 0) play('gulp', .86)
-      else if (previous.split('/')[0] !== String(job.index)) play('click', 1.42)
+      if (job.wrong >= 0) play('void-err')
+      else if (previous.split('/')[0] !== String(job.index)) {
+        const id = job.sequence[Math.max(0, job.index - 1)]
+        play('void-beep', voidPitch[id] ?? 1)
+      }
   }
 }
 
@@ -110,21 +141,40 @@ function continuous(next: string) {
   if (held) play(held, 1, 'effects', true)
 }
 
+function setAmbient(next: string, scale: number) {
+  if (!next || !volume.effects || document.hidden || scale <= 0) {
+    if (ambient) {
+      clips.get(ambient)?.pause()
+      ambient = ''
+    }
+    return
+  }
+  const clip = clips.get(next)!
+  const target = Math.min(1, gain[volume.effects] * (mix[next] ?? .5) * scale)
+  if (ambient !== next) {
+    if (ambient) clips.get(ambient)?.pause()
+    ambient = next
+    play(next, 1, 'effects', true, scale)
+  } else {
+    clip.volume = target
+  }
+}
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     for (const clip of clips.values()) clip.pause()
     held = ''
+    ambient = ''
   }
 })
 
 export function soundFrame(run: Run<Assignment>) {
   const job = run.job
   if (phase !== run.phase || current !== job) {
-    if (phase === 'request') {
-      for (const name of ['manager','scientist','it','accounting']) clips.get(name)!.pause()
-    }
+    if (phase === 'request') clips.get('chatter')?.pause()
     if (phase === 'play' && current === job && run.won) action(job)
     continuous('')
+    setAmbient('', 0)
     phase = run.phase
     current = job
     talking = false
@@ -136,8 +186,19 @@ export function soundFrame(run: Run<Assignment>) {
   if (phase === 'request') chatter(job, run.elapsed)
   if (phase !== 'play') return
   const remaining = Math.ceil(run.remaining / 1000)
-  if (remaining < seconds && remaining <= 3 && remaining > 0) play('tick')
+  if (remaining < seconds && remaining <= 3 && remaining > 0) play('countdown')
   seconds = remaining
   continuous(job.kind === 'coffee' ? job.held || '' : job.kind === 'fire' && job.held ? 'spray' : '')
+  if (job.kind === 'signal') {
+    let sum = 0
+    for (let i = 0; i < job.dials.length; i++) {
+      if (!job.dials[i].locked) sum += Math.min(1, job.error(i) / 1.5)
+    }
+    setAmbient('static', sum / job.dials.length)
+  } else if (job.kind === 'hamster' && !job.caught && !job.miss) {
+    setAmbient('scurry', 1)
+  } else {
+    setAmbient('', 0)
+  }
   action(job)
 }

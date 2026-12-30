@@ -9,7 +9,8 @@ import { ClockInPlayer, menuProps, officeAssets } from './clockin'
 import { Fire, Accounting, VoidTask, tickAssignment, type Hazard } from './hazards'
 import { Deck, Folders, Signal, Hamster, labels } from './assignments'
 import { labImages } from './assignment-art'
-import { Phone } from './phone'
+import { Phone, PhoneDeck, boards as phoneBoards } from './phone'
+const phoneDecks = phoneBoards.map(list => new PhoneDeck(list.length))
 import { board } from './phone-art'
 import '@fontsource/press-start-2p/latin.css'
 import './office.css'
@@ -279,7 +280,6 @@ function start(animate = false) {
   request.hidden = false
   newBest = false
   const next = createShift()
-  const variant = Math.floor(Math.random() * 3)
   const papers = new Deck(memos.length)
   const files = new Deck(labels.length)
   run = new Run<Assignment>(performance.now(), (_, previousWon) => {
@@ -292,7 +292,10 @@ function start(animate = false) {
         const order = papers.draw(4 + tier*2, appearance === 0 ? 0 : undefined)
         return new Forms(tier, order)
       }
-      case 'phone': return new Phone([3,4,4,5][tier], (variant + appearance) % 3, tier === 2)
+      case 'phone': {
+        const size = [3,4,4,5][tier]
+        return new Phone(size, phoneDecks[size - 3].draw(), tier === 2)
+      }
       case 'signal': return new Signal(tier)
       case 'hamster': return new Hamster(tier)
       case 'folders': return new Folders(files.draw(5 + 2*tier))

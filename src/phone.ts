@@ -1,11 +1,38 @@
 import type { Job } from './game'
 
 // West to east. Non-route tiles can turn too, and any path wins.
-const boards = [
-  ['ESES', 'SEES', 'ESSE'],
-  ['ESESES', 'SEESSE', 'EESWSEES'],
-  ['ESSEENESSS', 'SSEENEESSS', 'EEESWSSESE']
+export const boards = [
+  ['ESES', 'SEES', 'ESSE', 'SESE', 'EE', 'SSEENN'],
+  ['ESESES', 'SEESSE', 'EESWSEES', 'SSSEEE', 'EEESSS', 'SESEES'],
+  ['ESSEENESSS', 'SSEENEESSS', 'EEESWSSESE', 'SSSSEEEE', 'EEEESSSS', 'SESESESE']
 ] as const
+
+export class PhoneDeck {
+  private pool: number[] = []
+  private last = -1
+  private count: number
+  private rng: () => number
+  constructor(count: number, rng = Math.random) {
+    this.count = count
+    this.rng = rng
+  }
+  draw() {
+    if (!this.pool.length) {
+      const next = Array.from({ length: this.count }, (_, i) => i)
+      for (let i = next.length - 1; i > 0; i--) {
+        const j = Math.floor(this.rng() * (i + 1))
+        ;[next[i], next[j]] = [next[j], next[i]]
+      }
+      if (next.length > 1 && next[next.length - 1] === this.last) {
+        const swap = next.length - 2
+        ;[next[next.length - 1], next[swap]] = [next[swap], next[next.length - 1]]
+      }
+      this.pool = next
+    }
+    this.last = this.pool.pop()!
+    return this.last
+  }
+}
 
 // Clockwise bits: north, east, south, west.
 function rotate(mask: number) { return ((mask << 1) & 15) | (mask >> 3) }

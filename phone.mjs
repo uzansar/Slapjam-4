@@ -89,7 +89,7 @@ try {
   const repair = async tier => {
     await skip('phone')
     if (!tier) await snap('switchboard')
-    const cells = [[0,4,8], [0,5,10,15], [0,2,6,9,10,15], [0,6,11,13,9,14,24]][tier]
+    const cells = [[0,4,8], [0,5,10,15], [0,4,5,10,11,15], [0,6,11,13,9,14,24]][tier]
     const size = [3,4,4,5][tier]
     for (const i of cells) {
       const x = 15 + (i % size + 0.5) * 150 / size

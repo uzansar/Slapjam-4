@@ -2,7 +2,7 @@ import { createShift, jobs } from './src/progression.ts'
 import { createRecords } from './src/records.ts'
 import { Accounting, Fire, VoidTask, tickAssignment } from './src/hazards.ts'
 import { Deck, Folders, Signal, Hamster } from './src/assignments.ts'
-import { Phone } from './src/phone.ts'
+import { Phone, PhoneDeck, boards } from './src/phone.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Run, timing } from './src/game.ts'
@@ -177,17 +177,12 @@ test('only the last swipe scores, and release at zero loses even after approval'
   }
 })
 
-test('all 12 phone layouts accept a partial route with every cell turnable', () => {
-  const routes = [
-    ['ESES','SEES','ESSE'],
-    ['ESESES','SEESSE','EESWSEES'],
-    ['ESSEENESSS','SSEENEESSS','EEESWSSESE']
-  ]
-  for (const tier of [0,1,2,3]) for (const variant of [0,1,2]) {
+test('all 24 phone layouts accept a partial route with every cell turnable', () => {
+  for (const tier of [0,1,2,3]) for (let variant = 0; variant < boards[[3,4,4,5][tier]-3].length; variant++) {
     const size = [3,4,4,5][tier]
     const job = new Phone(size,variant,tier === 2)
     const cells = [0]
-    for (const dir of routes[size-3][variant]) cells.push(cells.at(-1)+({E:1,S:size,W:-1,N:-size})[dir])
+    for (const dir of boards[size-3][variant]) cells.push(cells.at(-1)+({E:1,S:size,W:-1,N:-size})[dir])
     assert.ok(job.tiles.every(Boolean))
     const count = [3,4,6,7][tier]
     for (let i=0;i<count;i++) {
@@ -197,6 +192,16 @@ test('all 12 phone layouts accept a partial route with every cell turnable', () 
     }
     assert.equal(job.connected,true)
     assert.ok(job.lit.size < size*size)
+  }
+})
+
+test('PhoneDeck never repeats back-to-back across reshuffles', () => {
+  const deck = new PhoneDeck(6)
+  let prev = -1
+  for (let i = 0; i < 60; i++) {
+    const next = deck.draw()
+    assert.notEqual(next, prev)
+    prev = next
   }
 })
 
