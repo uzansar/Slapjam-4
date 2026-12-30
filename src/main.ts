@@ -1,4 +1,5 @@
 import { Deck, Folders, Signal, Hamster, labels } from './assignments'
+import { labImages } from './assignment-art'
 import { Phone } from './phone'
 import { board } from './phone-art'
 import '@fontsource/press-start-2p/latin.css'
@@ -77,7 +78,7 @@ function requestJob(job: Assignment) {
   station.dataset.job = job.kind
   station.setAttribute('aria-label', title)
   get('machine').hidden = get('pour').hidden = get('siphon').hidden = job.kind !== 'coffee'
-  get('paperwork').hidden = job.kind === 'coffee'
+  get('paperwork').hidden = job.kind === 'coffee' || job.kind === 'hamster'
   get('stamp').hidden = get('sheet').hidden = !forms
   const speech = get('speech')
   const emphasis = document.createElement('strong')
@@ -151,6 +152,7 @@ retry.onclick = start
 
 // Decode every scene before a player can start the run or skip the request.
 Promise.all([
+  ...labImages.map(image => image.decode()),
   ...Array.from(document.images, image => image.decode()),
   document.fonts.load('16px "Press Start 2P"')
 ]).then(() => {

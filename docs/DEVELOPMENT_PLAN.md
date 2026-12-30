@@ -14,7 +14,10 @@ Use the hamster memo on the first ever stamp, then shuffle the 24 memos. Tap the
 Rotate cable tiles clockwise to carry the signal across the board. All tiles turn. Any jack-to-jack connection wins. Boards run 3×3, 4×4, 4×4 and 5×5 with 3, 4, 6 and 7 intended turns respectively.
 
 ## Filing, signal and hamster
-Match 5/7/9/11 shuffled folders to fixed patterned drawers. Drag or rotate 2/2/3/4 dials until each locks green. Catch one hamster on 2/3/4/4 shelves with increasingly fast crossings. Use touch and mouse at 720×1280.
+Match 5/7/9/11 shuffled folders to fixed patterned drawers. Drag or rotate 2/2/3/4 dials until each locks green.
+
+## Hamster lab
+Catch one hamster with a tap or click. The four tiers use 2/3/4/4 shelves and 1350/1180/1050/950 ms per crossing. A miss drops an empty container for 230 ms. A successful catch freezes the run and shows the hamster facing the player behind glass. Check the shelf contact line and the edge catches during the 720×1280 browser run.
 
 ## Review
 Compare first-time and repeat play at phone size. Look for legibility of the droplet, suction, stamp and swipe cues. Verify deadline, cancellation, retry and dialogue skipping before advancing to the next assignment.

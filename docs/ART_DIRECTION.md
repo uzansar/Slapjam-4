@@ -12,3 +12,8 @@ Let the playable object fill most of the frame. Use a little surrounding detail 
 
 ## Shared task presentation
 Use white commands and short, varied praise with indigo outlines. Give the score and HR indicators their own space above the task. Paperwork uses a warm desk with an ivory stack and a tilted green APPROVED imprint. Keep the memo legible after stamping. Later jobs pay off the absurd requests the intern authorized.
+
+## Matching the office
+Use the intern for facial detail and the manager for coworker scale. Work on a 180 × 320 logical grid with flexibility for faces and lettering. Preserve aspect ratios and use broad shadows and stepped contours. Compare a full request and task at the same display size before integration.
+
+In the lab, anchor equipment to visible surfaces and keep the running paths clear. Match the hamster’s paws to the shelf contact line at each difficulty. Keep the live HUD and characters separate from the scenery.

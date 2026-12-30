@@ -220,12 +220,90 @@ test('turn locks and cannot be undone', () => {
   s.release(false)
   assert.equal(s.press(49,252),false)
 })
-test('hamster returns on another shelf after a miss', () => {
-  const h = new Hamster(0,()=>0)
-  h.press(80,80)
-  assert.equal(h.release(false),false)
-  h.advance(3150)
-  assert.equal(h.row,1)
-  h.press(90,h.y)
+
+test('hamster crosses straight on the correct shelf at each tier, then changes shelf', () => {
+  for (const [tier, rows, crossing] of [[0,2,1350],[1,3,1180],[2,4,1050],[3,4,950]]) {
+    const h = new Hamster(tier, () => 0)
+    assert.equal(h.rows, rows)
+    assert.equal(h.crossing, crossing)
+    for (let row = 0; row < rows; row++) {
+      const bottom = 304 - (rows - 1 - row) * 248 / rows
+      assert.equal(h.row, row)
+      assert.equal(h.y + 20, bottom)
+      h.advance(crossing / 2)
+      assert.equal(h.x, 90)
+      assert.equal(h.y + 20, bottom)
+      h.advance(crossing / 2 - 1)
+      assert.equal(h.row, row)
+      assert.ok(h.x > 180)
+      h.advance(1)
+      assert.notEqual(h.row, row)
+      assert.ok(h.x < 0)
+    }
+  }
+})
+
+test('jumping several crossings consumes the same shelf and direction choices', () => {
+  const choices = [0, 0, .99, .99, .5, .1, .1, .8]
+  const create = () => {
+    let index = 0
+    return new Hamster(2, () => choices[index++])
+  }
+  const stepped = create(), jump = create()
+  stepped.advance(1050)
+  assert.equal(stepped.row, 3)
+  assert.equal(stepped.direction, -1)
+  stepped.advance(1050)
+  assert.equal(stepped.row, 1)
+  stepped.advance(1200)
+  jump.advance(3300)
+  assert.deepEqual([jump.row, jump.direction, jump.x], [stepped.row, stepped.direction, stepped.x])
+})
+
+test('miss briefly drops an empty glass, then a forgiving tap catches on the same pass', () => {
+  const h = new Hamster(0, () => 0)
+  h.advance(445)
+  h.press(95, 284)
+  assert.equal(h.release(false), false)
+  assert.deepEqual(h.miss, { x: 95, bottom: 304, age: 0 })
+  h.advance(229)
+  assert.equal(h.press(h.x, h.y), false)
+  h.advance(1)
+  assert.equal(h.miss, undefined)
+  assert.equal(h.x, 90)
+  assert.ok(h.press(h.x + 27, h.y - 24))
   assert.ok(h.release(false))
+  h.advance(500)
+  assert.equal(h.x, 90)
+})
+
+test('caught hamster and glass fit on screen at both edges', () => {
+  for (const direction of [0, .99]) {
+    const h = new Hamster(3, () => direction)
+    h.advance(95)
+    assert.ok(h.press(h.direction === 1 ? 1 : 179, h.y))
+    assert.ok(h.release(false))
+    assert.equal(h.catchX, h.direction === 1 ? 24 : 156)
+    assert.ok(h.catchX - 22 >= 0 && h.catchX + 22 <= 180)
+  }
+})
+
+test('lab prompt holds still and a catch must precede the ten-second deadline', () => {
+  for (const elapsed of [9999, 10000]) {
+    const run = new Run(0, () => new Hamster(0, () => 0))
+    run.tick(0, true)
+    run.tick(timing.command - 1)
+    assert.equal(run.job.elapsed, 0)
+    run.tick(timing.command)
+    assert.equal(run.remaining, 10000)
+    const now = timing.command + elapsed
+    run.tick(now)
+    if (run.phase === 'play') {
+      run.job.press(run.job.x, run.job.y)
+      run.release(now)
+    }
+    assert.equal(run.phase, 'result')
+    assert.equal(run.score, Number(elapsed < 10000))
+    assert.equal(run.strikes, Number(elapsed === 10000))
+  }
 })

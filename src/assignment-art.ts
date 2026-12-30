@@ -1,4 +1,4 @@
-import { ctx, ink, white, gold, pill, rect, text, star } from './pixels'
+import { ctx, ink, white, gold, pill, rect, text } from './pixels'
 import { drawer, type Folders, type Signal, type Hamster } from './assignments'
 
 const colors = ['#ff5269','#3897ff','#22ce90','#ffce32']
@@ -143,46 +143,50 @@ export function drawSignal(job:Signal,time:number) {
   })
 }
 
-export function drawHamster(job:Hamster,time:number) {
-  rect(0,0,180,320,'#80dfd8')
-  for(let x=0;x<180;x+=30) rect(x,0,2,320,'#52c0c1')
-  for(let i=0;i<job.rows;i++){
-    const y=job.shelf(i)
-    rect(0,y-224/job.rows+11,180,224/job.rows-11,'#38648a')
-    for(let k=0;k<6;k++){
-      const x=6+29*k
-      const h=job.rows===2?65:32
-      if((i+k)%3===0){
-        rect(x,y-h,23,h,'#244669')
-        rect(x+2,y-h+2,19,h-3,'#9a7476')
-        rect(x+9,y-h+2,5,10,'#f5b880')
-        rect(x+4,y-h+15,12,5,'#ffdaa0')
-      } else {
-        rect(x+7,y-h,10,h,'#233861')
-        rect(x+5,y-h,14,5,'#9dafc6')
-        pill(x,y-h+10,24,h-10,6,'#243960')
-        pill(x+2,y-h+12,20,h-15,4,'#91dada')
-        rect(x+3,y-16,18,11,(k+i)%2?'#a370d3':'#6bd9ad')
-        rect(x+5,y-h+15,3,8,white)
-      }
-    }
-    rect(0,y-224/job.rows+11,180,224/job.rows-11,'#20174952')
-    rect(0,y,180,11)
-    rect(0,y+2,180,5,'#ff9851')
-    rect(0,y+2,180,2,'#ffeb9a')
+function labImage(name: string) {
+  const image = new Image()
+  image.src = './art/lab/' + name + '.png'
+  return image
+}
+
+const scenes = [2, 3, 4].map(n => labImage('lab' + n))
+const frames = [0, 1, 2, 3].map(n => labImage('run' + n))
+const caught = labImage('caught')
+const glass = labImage('glass')
+export const labImages = [...scenes, ...frames, caught, glass]
+
+function shadow(x: number, bottom: number) {
+  pill(x - 18, bottom - 2, 36, 4, 2, '#170e414f')
+  rect(x - 12, bottom - 1, 24, 2, '#170e414f')
+}
+
+function drop(x: number, bottom: number, age: number, duration: number) {
+  const progress = Math.min(1, age / duration)
+  const height = Math.round(30 * (1 - progress * progress))
+  ctx.drawImage(glass, x - 22, bottom - 40 - height, 44, 40)
+}
+
+export function drawHamster(job: Hamster, resultTime: number) {
+  ctx.drawImage(scenes[job.rows - 2], 0, 0, 180, 320)
+  const x = Math.round(job.caught ? job.catchX : job.x)
+  const bottom = job.shelf(job.row)
+  shadow(x, bottom)
+  if (job.caught && resultTime >= 240) {
+    ctx.drawImage(caught, x - 22, bottom - 40, 44, 40)
+  } else {
+    // Job time is paused during the command and frozen on capture.
+    const frame = Math.floor(job.elapsed / 70) % frames.length
+    ctx.save()
+    ctx.translate(x, bottom)
+    ctx.scale(job.direction, 1)
+    ctx.drawImage(frames[frame], -22, -40, 44, 40)
+    ctx.restore()
   }
-  const x=job.x,y=job.y
-  if(!job.caught) hamster(x,y,job.direction,Math.floor(time/70)%2?2:-2)
-  if(job.caught || job.miss){
-    const a=job.miss?.x??x,b=job.miss?.y??y
-    rect(a-21,b-15,42,31)
-    rect(a-19,b-13,38,27,'#e7984b')
-    rect(a-5,b-13,10,27,'#ffdc96')
-    if(job.caught){
-      hamster(a,b-13,1,0)
-      rect(a-19,b-5,38,7,'#ffc46c')
-      star(a-20,b-24,4)
-      star(a+18,b-29,3)
-    }
+  if (job.caught) {
+    drop(x, bottom, resultTime, 165)
+  } else if (job.miss) {
+    const miss = job.miss
+    shadow(miss.x, miss.bottom)
+    drop(miss.x, miss.bottom, miss.age, 115)
   }
 }

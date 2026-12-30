@@ -156,4 +156,20 @@ canvas {
   height: 7cqw;
 }
 
-#scientist { top: 34%; right: -3%; width: 54%; }
+/* Frame the approved source at (458,414), 250×625 on the 720×1280 office. */
+#scientist-crop {
+  position: absolute;
+  left: calc(100% * 458 / 720);
+  top: calc(100% * 414 / 1280);
+  width: calc(100% * 250 / 720);
+  height: calc(100% * 625 / 1280);
+  overflow: hidden;
+}
+
+/* Crop (1,0,780,1950) from the original 783×2009 PNG. */
+#scientist {
+  left: calc(-100% / 780);
+  top: 0;
+  width: calc(100% * 783 / 780);
+  height: calc(100% * 2009 / 1950);
+}

@@ -249,8 +249,11 @@ function taskBanner(y: number, height: number) {
 
 export function draw(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamster>) {
   ctx.clearRect(0, 0, 180, 320)
-  if (run.phase === 'end') return
   const job = run.job
+  if (run.phase === 'end') {
+    if (job.kind === 'hamster') drawHamster(job, 0)
+    return
+  }
   if (job.kind === 'folders') drawFolders(job)
   else if (job.kind === 'signal') drawSignal(job, run.elapsed)
   else if (job.kind === 'hamster') drawHamster(job, run.elapsed)
@@ -286,9 +289,13 @@ export function draw(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamste
   } else if (run.phase === 'result') {
     if (run.won) {
       const phrase = praise[(run.score - 1) % praise.length]
-      const y = job.kind === 'forms' ? 145 : 82
+      // Leave the caught pose and glass clear on every shelf.
+      const y = job.kind === 'hamster' && job.y < 140 ? 204 : job.kind === 'forms' ? 145 : 82
       headline(phrase, y, Math.min(23, Math.floor(160 / phrase.length)))
-      if (job.kind === 'forms') {
+      if (job.kind === 'hamster') {
+        star(32, y - 26, 5)
+        star(142, y + 26, 4)
+      } else if (job.kind === 'forms') {
         star(32, 117, 5)
         star(142, 173, 4)
         star(44, 108, 3)

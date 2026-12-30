@@ -131,21 +131,24 @@ export class Hamster implements Job {
   direction: number
   elapsed = 0
   caught = false
-  miss?: {x:number,y:number,ms:number}
+  miss?: { x: number, bottom: number, age: number }
   private rng: () => number
   constructor(tier: number, rng = Math.random) {
     this.rows = [2,3,4,4][tier]
-    this.crossing = [2100,1800,1600,1400][tier]
+    this.crossing = [1350,1180,1050,950][tier]
     this.rng = rng
     this.row = Math.floor(rng()*this.rows)
     this.direction = rng() < 0.5 ? 1 : -1
   }
-  get x() { return 90 + this.direction * (this.elapsed/this.crossing - 0.5)*208 }
-  shelf(i: number) { return 293 - (this.rows-1-i)*224/this.rows }
-  get y() { return this.shelf(this.row)-16 }
+  // A pass starts and ends just beyond the frame, so a shelf change is invisible.
+  get x() { return 90 + this.direction * (this.elapsed / this.crossing - 0.5) * 224 }
+  shelf(i: number) { return 304 - (this.rows - 1 - i) * 248 / this.rows }
+  get y() { return this.shelf(this.row) - 20 }
+  get catchX() { return Math.max(24, Math.min(156, this.x)) }
   advance(ms: number) {
+    if (this.caught) return
     this.elapsed += ms
-    if (this.miss && (this.miss.ms -= ms) <= 0) this.miss = undefined
+    if (this.miss && (this.miss.age += ms) >= 230) this.miss = undefined
     while (this.elapsed >= this.crossing) {
       this.elapsed -= this.crossing
       this.row = (this.row + 1 + Math.floor(this.rng()*(this.rows-1))) % this.rows
@@ -153,9 +156,16 @@ export class Hamster implements Job {
     }
   }
   press(x: number,y: number) {
-    if (this.miss) return false
-    this.caught = Math.abs(x-this.x)<=25 && Math.abs(y-this.y)<=23
-    if (!this.caught) this.miss = {x,y,ms:230}
+    if (this.miss || this.caught) return false
+    this.caught = Math.abs(x - this.x) <= 27 && Math.abs(y - this.y) <= 24
+    if (!this.caught) {
+      let bottom = this.shelf(0)
+      for (let i = 1; i < this.rows; i++) {
+        const next = this.shelf(i)
+        if (Math.abs(next - 20 - y) < Math.abs(bottom - 20 - y)) bottom = next
+      }
+      this.miss = { x: Math.max(22, Math.min(158, x)), bottom, age: 0 }
+    }
     return true
   }
   move() {}
