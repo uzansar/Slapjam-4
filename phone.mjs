@@ -172,7 +172,7 @@ try {
     for (let i=0; i<10+2*tier; i++) {
       // Zero RNG cycles triangle, circle, square, star.
       await page.touchscreen.tap(i % 2 ? 516 : 204, i % 4 < 2 ? 912 : 1136)
-      if (tier === 2 && i === 5) await snap('void-progress')
+      if (tier === 0 && i === 5) await snap('void-progress')
     }
     await phase('result')
     await clock.fastForward(timing.success)

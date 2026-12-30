@@ -373,6 +373,9 @@ function glyph(id:number,x:number,y:number,r:number,color:string) {
   }
 }
 
+export const vortex = new Image()
+vortex.src = './art/vortex.png'
+
 function containment(job:VoidTask){
   rect(0,0,180,320,'#71e0d3')
   for(let x=8;x<180;x+=40)rect(x,0,2,200,'#46b6b9')
@@ -390,25 +393,9 @@ function containment(job:VoidTask){
   for(const [x,y] of [[51,126],[119,120],[124,175],[62,182],[83,117],[134,139]])star(x,y,2)
   const size=1-job.index/job.sequence.length
   if(size<=0)return
-  const r=Math.round(4+19*size)
-  // Gravitational lensing arches the back edge above the event horizon.
-  for(const [pad,c] of [[9,'#491777'],[6,'#85225f'],[4,'#fe6132'],[2,'#ffae39'],[1,'#fff0a1'],[0,'#070315']] as const){
-    for(let j=-r-pad;j<=r+pad;j++){
-      const width=Math.floor(Math.sqrt((r+pad)**2-j*j))
-      if(j<=0 || pad<=2)rect(90-width,154+j,2*width+1,1,c)
-    }
-  }
-  const span=Math.round(r*2.08)
-  for(let i=-span;i<=span;i++){
-    const u=i/span
-    const bend=Math.sqrt(Math.max(0,1-u*u))
-    const y=154-Math.round(.24*i)+Math.round(bend*r*.22)
-    const h=Math.round(bend*r*.25)
-    rect(90+i,y-h,1,h*2+1,'#b13742')
-    rect(90+i,y-Math.round(h*.7),1,h+1,'#ff7a23')
-    rect(90+i,y-Math.round(h*.5),1,Math.ceil(h*.65)+1,'#ffdc64')
-    if(Math.abs(u)<.8)rect(90+i,y-1,1,2,white)
-  }
+  const halfWidth = Math.round(9 + 42 * size)
+  const halfHeight = Math.round(halfWidth * 2 / 3)
+  ctx.drawImage(vortex, 90-halfWidth, 153-halfHeight, 2*halfWidth, 2*halfHeight)
 }
 
 function drawVoid(job:VoidTask){

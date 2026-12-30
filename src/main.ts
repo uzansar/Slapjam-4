@@ -1,3 +1,4 @@
+import { vortex } from './hazard-art'
 import { createShift, jobs } from './progression'
 import { createRecords } from './records'
 import { ClockInPlayer, menuProps, officeAssets } from './clockin'
@@ -231,6 +232,7 @@ retry.onclick = () => start(false)
 
 // Decode every scene before a player can start the run or skip the request.
 Promise.all([
+  vortex.decode(),
   ...clockInImages.map(image => image.decode()),
   ...labImages.map(image => image.decode()),
   ...Array.from(document.images, image => image.decode()),
