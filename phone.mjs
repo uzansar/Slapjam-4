@@ -32,6 +32,7 @@ try {
   }
 
   await page.locator('#clock-in').tap()
+  await clock.fastForward(1700)
   const pour = async ms => {
     await page.mouse.move(196, 1080)
     await page.mouse.down()

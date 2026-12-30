@@ -1,5 +1,6 @@
 import { createShift, jobs } from './progression'
 import { createRecords } from './records'
+import { ClockInPlayer, menuProps, officeAssets } from './clockin'
 import { Fire, Accounting, VoidTask, tickAssignment, type Hazard } from './hazards'
 import { Deck, Folders, Signal, Hamster, labels } from './assignments'
 import { labImages } from './assignment-art'
@@ -22,12 +23,42 @@ const request = get('request')
 const retry = get('retry')
 const clockIn = get('clock-in') as HTMLButtonElement
 
+const room = get('room') as HTMLImageElement
+const menu = get('menu')
+const menuOutlines = get('menu-outlines') as HTMLImageElement
+
+room.src = officeAssets.frames[0]
+menuOutlines.src = officeAssets.menu
 for (const [id, asset] of Object.entries({
-  room: 'office', title: 'title', manager: 'manager', it: 'it', scientist: 'scientist', machine: 'coffee', paperwork: 'paperwork'
+  title: 'title', manager: 'manager', it: 'it', scientist: 'scientist', machine: 'coffee', paperwork: 'paperwork'
 })) {
   const image = get(id) as HTMLImageElement
   image.src = './art/' + asset + '.png'
 }
+
+const clockInImages = officeAssets.frames.map(src => {
+  const image = new Image()
+  image.src = src
+  return image
+})
+
+const propsLayer = get('menu-props')
+for (const prop of menuProps) {
+  const el = document.createElement('div')
+  el.className = 'menu-prop'
+  el.dataset.prop = prop.id
+  el.dataset.label = prop.label
+  if (prop.align) el.dataset.align = prop.align
+  if (prop.tipBelow) el.dataset.tip = 'below'
+  Object.assign(el.style, {
+    left: prop.left + '%',
+    top: prop.top + '%',
+    width: prop.width + '%',
+    height: prop.height + '%',
+  })
+  propsLayer.append(el)
+}
+const clockInAnim = new ClockInPlayer()
 
 type Control = Action | 'stamp' | 'sheet'
 type Assignment = Coffee | Forms | Phone | Folders | Signal | Hamster | Hazard
@@ -141,11 +172,27 @@ type Practice = { job: number, tier: number, dialogue: boolean }
 let practice: Practice | undefined
 let completed: ((won: boolean) => void) | undefined
 
-function start() {
+function start(animate = false) {
+  clockInAnim.cancel()
+  if (animate) {
+    menu.classList.add('fading')
+    clockInAnim.start(
+      performance.now(),
+      index => { room.src = officeAssets.frames[index] },
+      () => {
+        menu.hidden = true
+        menu.classList.remove('fading')
+        start(false)
+      }
+    )
+    return
+  }
   delete station.dataset.phase
   owner = null
   cancelAnimationFrame(frame)
-  get('menu').hidden = true
+  menu.hidden = true
+  menu.classList.remove('fading')
+  room.src = officeAssets.frames[5]
   request.hidden = false
   newBest = false
   const next = createShift()
@@ -177,20 +224,21 @@ function start() {
   }
   update()
 }
-retry.onclick = start
+retry.onclick = () => start(false)
 
 // Decode every scene before a player can start the run or skip the request.
 Promise.all([
+  ...clockInImages.map(image => image.decode()),
   ...labImages.map(image => image.decode()),
   ...Array.from(document.images, image => image.decode()),
   document.fonts.load('16px "Press Start 2P"')
 ]).then(() => {
-  clockIn.onclick = start
+  clockIn.onclick = () => { if (!clockInAnim.running) start(true) }
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('playtest')) {
     import('./playtest').then(({mount}) => {
       completed = mount(selection => {
         practice = selection
-        start()
+        start(false)
       })
     })
   }
@@ -202,7 +250,12 @@ Promise.all([
 
 // Only a fresh down on an enabled control can start a hold.
 window.addEventListener('pointerdown', e => {
-  if (run?.phase === 'request' && !(e.target as Element).closest('#playtest')) {
+  const target = e.target as Element
+  if (clockInAnim.running && !target.closest('#clock-in, #playtest')) {
+    clockInAnim.skip()
+    return
+  }
+  if (run?.phase === 'request' && !target.closest('#playtest')) {
     run.tick(performance.now(), true)
     render()
   }

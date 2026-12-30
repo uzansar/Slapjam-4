@@ -23,10 +23,10 @@ canvas {
 
 #office {
   /* All positions are relative to the same fixed 9:16 frame. */
-  --title-top: 6%;
-  --title-width: 96%;
-  --button-bottom: 5.25%;
-  --button-width: 67%;
+  --title-top: 5.0%;
+  --title-width: 92%;
+  --button-top: 29.6%;
+  --button-width: 55%;
   --manager-top: 32%;
   --manager-right: 1.8%;
   --manager-width: 38%;
@@ -48,11 +48,20 @@ canvas {
   pointer-events: none;
 }
 
-#room, #behind-desk {
+#room, #menu, #menu-outlines, #menu-props, #request, #behind-desk {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+#menu {
+  transition: opacity 260ms ease-out;
+}
+
+#menu.fading {
+  opacity: 0;
+  pointer-events: none;
 }
 
 #title {
@@ -63,7 +72,7 @@ canvas {
 
 #clock-in {
   position: absolute;
-  bottom: var(--button-bottom);
+  top: var(--button-top);
   left: calc((100% - var(--button-width)) / 2);
   width: var(--button-width);
   aspect-ratio: 62 / 16;
@@ -71,9 +80,76 @@ canvas {
   border: none;
   background: transparent;
   color: inherit;
-  font: 5.8cqw/1 "Press Start 2P", monospace;
+  font: 5.2cqw/1 "Press Start 2P", monospace;
   cursor: pointer;
   touch-action: manipulation;
+  z-index: 2;
+}
+
+#replay-intro {
+  position: absolute;
+  top: 1.3%;
+  right: 2.0%;
+  width: 7.8%;
+  aspect-ratio: 1 / 1;
+  z-index: 2;
+}
+
+#replay-intro svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.menu-prop {
+  position: absolute;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.menu-prop::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 1.4cqw);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1.6cqw 2cqw 1.3cqw;
+  background: #fffef1;
+  color: #250b45;
+  font-size: 2.4cqw;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 5;
+  box-shadow:
+    0 -0.55cqw #250b45, 0 0.55cqw #250b45,
+    -0.55cqw 0 #250b45, 0.55cqw 0 #250b45,
+    0 -1.1cqw #ffe624, 0 1.1cqw #ffe624,
+    -1.1cqw 0 #ffe624, 1.1cqw 0 #ffe624,
+    0 1.5cqw #210c4555;
+}
+
+.menu-prop[data-align="left"]::after {
+  left: 0;
+  transform: none;
+}
+
+.menu-prop[data-align="right"]::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.menu-prop[data-tip="below"]::after {
+  bottom: auto;
+  top: calc(100% + 1.6cqw);
+}
+
+@media (hover: hover) {
+  .menu-prop:hover::after {
+    opacity: 1;
+  }
 }
 
 #clock-in svg {

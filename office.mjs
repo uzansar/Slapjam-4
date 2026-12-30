@@ -39,6 +39,15 @@ try {
     assert.ok(await page.locator('#request').isHidden())
     const snap = state => page.screenshot({ path: 'test-results/' + state + '-' + width + '.png' })
     await snap('menu')
+    if (width === 414) {
+      const trophy = page.locator('[data-prop="trophy"]')
+      await trophy.hover()
+      assert.equal(await trophy.getAttribute('data-label'), 'LEADERBOARDS')
+      await trophy.click()
+      assert.ok(await page.locator('#request').isHidden())
+      assert.ok(await page.locator('#title').isVisible())
+      await snap('menu-hover')
+    }
     if (input === 'touch') await button.tap()
     else if (input === 'mouse') await button.click()
     else {
@@ -46,9 +55,15 @@ try {
       assert.ok(await button.evaluate(el => el === document.activeElement))
       await page.keyboard.press(input)
     }
+    if (width === 390) {
+      await page.waitForTimeout(800)
+      await snap('clockin-mid')
+    }
+    await page.locator('#request').waitFor({ state: 'visible' })
     assert.ok(await button.isHidden() && await page.locator('#title').isHidden())
+    assert.ok((await room.getAttribute('src'))?.endsWith('clockin-5.png'))
     assert.ok(await page.locator('#manager').isVisible())
-    assert.equal(await page.locator('#speech').textContent(), "You're the intern? Coffee.")
+    assert.match(await page.locator('#speech').textContent() ?? '', /^You're the intern\?\s*Coffee\.$/)
     assert.deepEqual(await room.boundingBox(), frame)
     assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), height)
     await snap('request')
