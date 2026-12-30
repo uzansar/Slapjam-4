@@ -9,7 +9,7 @@ The desk returns between assignments. Give every task ten full playable seconds.
 4. Choose the first black hole uniformly from 14–16. Until then, no third appearances. After the first three jobs, limit streaks to two debuts or three repeats until the black hole.
 5. After the black hole, favour less-played jobs. No fourth appearances until slot 20. No phase announcement screens.
 
-Keep two other tasks between repeats. Never place filing and paperwork together. Only a win raises that job’s difficulty. Count all appearances for scheduling. Playtest mode skips scheduling and record updates. Store best score after wins and longest completed shift on dismissal, locally per browser origin. If storage is unavailable, retain records for the page session.
+Keep two other tasks between repeats. Never place filing and paperwork together. Only a win raises that job’s difficulty. Count all appearances for scheduling. Playtest mode skips scheduling and record updates. Store best score after wins, locally per browser origin. If storage is unavailable, retain records for the page session.
 
 ## Coffee
 Hold the droplet to fill the cup and the spiral to correct an overshoot. Release inside the band. The first tuning pass uses 6.4 seconds for a full pour, 7.5 seconds for suction and a target from 65% to 73%. Test both edges and a recovery from completely full.

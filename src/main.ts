@@ -148,9 +148,7 @@ function render() {
     if (!practice && phase === 'result' && run.won && records.record(run.score)) newBest = true
     if (!practice && phase === 'end') {
       const seconds = Math.floor(run.employed / 1000)
-      records.record(run.score, seconds)
       get('best-score').textContent = String(records.score)
-      get('longest').textContent = shiftTime(records.seconds)
       get('new-best').hidden = !newBest
       get('reason').textContent = briefs[run.job.kind][4]
       get('score').textContent = String(run.score)

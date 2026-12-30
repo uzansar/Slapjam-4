@@ -517,16 +517,19 @@ test('a timeout keeps coffee at level one until the next success', () => {
   assert.equal(run.score,2)
 })
 
-test('records persist independently and tolerate ties, damaged and unavailable storage', () => {
+test('score records persist and tolerate ties, damaged and unavailable storage', () => {
   let data = 'bad json'
   const storage = () => ({getItem:()=>data,setItem:(_,v)=>{ data=v }})
   const best = createRecords(storage)
-  assert.equal(best.record(7,60),true)
-  assert.equal(best.record(7,80),false)
-  assert.equal(best.record(4,70),false)
+  assert.equal(best.record(7),true)
+  assert.equal(best.record(7),false)
+  assert.equal(best.record(4),false)
   const again = createRecords(storage)
-  assert.deepEqual([again.score,again.seconds],[7,80])
+  assert.equal(again.score,7)
+  assert.deepEqual(JSON.parse(data), {score:7})
+  data = JSON.stringify({score:9, seconds:80})
+  assert.equal(createRecords(storage).score,9)
   const blocked = createRecords(()=>{throw Error('blocked')})
-  assert.ok(blocked.record(3,30))
+  assert.ok(blocked.record(3))
   assert.equal(blocked.score,3)
 })

@@ -63,11 +63,11 @@
 
 #dismissal article {
   position: relative;
-  margin: 9cqw 6cqw 7cqw;
+  margin: 12cqw 6cqw 10cqw;
   padding: 7cqw;
-  height: 114cqw;
+  height: 108cqw;
   background: repeating-linear-gradient(0deg, #27204d 0 1cqw, #312958 1cqw 2cqw) right -1px top -1px / calc(12cqw + 2px) calc(12cqw + 2px) no-repeat,
-    linear-gradient(#fffcef 52%, #efe6d3 52.5%, white 53%, #fff9e6 53.5%);
+    linear-gradient(#fffcef 54.5%, #efe6d3 55%, white 55.5%, #fff9e6 56%);
   box-shadow: -1cqw 1cqw #cab796, -2cqw 2cqw #fff4d5, -3cqw 3cqw #120a2d;
   text-align: left;
   font: bold 4cqw/1.32 'Courier New', monospace;
