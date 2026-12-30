@@ -1,0 +1,106 @@
+#panel {
+  width: min(90vw,50.625dvh);
+  container-type: inline-size;
+  padding: 0;
+  border: none;
+  overflow: visible;
+  background: transparent;
+  color: #250b45;
+}
+#panel::backdrop { background: #180d39ad; }
+#panel article {
+  background: #fff9e6;
+  border: 1.25cqw solid #200e41;
+  box-shadow: 0 1.5cqw #200e41;
+  position: relative;
+}
+#panel header {
+  background: #492863;
+  color: white;
+  padding: 5cqw 13cqw 5cqw 4cqw;
+  font-size: 3.8cqw;
+}
+#panel-body {
+  padding: 6cqw;
+  font: bold 4.6cqw/1.35 'Courier New',monospace;
+  overflow-y: auto;
+  max-height: 135cqw;
+}
+#panel small, #panel h2, #panel button {
+  font: 3.5cqw/1.45 'Press Start 2P',monospace;
+}
+#panel small { color: #87324b; font-size: 3cqw; }
+#panel h2 { font-size: 4.5cqw; margin: 5cqw 0; }
+#panel p { margin: 4cqw 0; }
+#panel b { color: #a32345; }
+#panel button {
+  cursor: pointer;
+  border: .8cqw solid #200e41;
+  color: #200e41;
+  padding: 3cqw;
+  background: #ffe624;
+  box-shadow: inset 0 -1cqw #f69c00,0 .7cqw #200e41;
+}
+#panel button:active { transform: translateY(.7cqw); }
+#panel #close-panel {
+  position: absolute;
+  right: 2cqw;
+  top: 1.5cqw;
+  width: 10cqw;
+  height: 10cqw;
+  padding: 0;
+  background: #ff6469;
+  box-shadow: inset 0 -1cqw #c02d50;
+}
+#panel[data-page=handbook] article {
+  border-left: 4cqw solid #51276e;
+  box-shadow: inset 1.3cqw 0 #d3b79d, 0 1cqw #c4a179,0 2cqw #fff6d4,0 3cqw #200e41;
+}
+#panel[data-page=handbook] header { color: #ffea7a; }
+#turn { display: block; margin: 5cqw auto 1cqw; }
+
+body:has(#panel[open]) .menu-prop::after { opacity: 0; }
+#panel .photo {
+  float: right;
+  width: 29cqw;
+  height: 33cqw;
+  background: url('/art/office/clockin-0.png') 36% 49% / 300% auto;
+  border: 1cqw solid;
+  image-rendering: pixelated;
+}
+#panel:is([data-page=id-badge],[data-page=signature]) header { background: #186879; }
+#panel form { clear: both; padding-top: 3cqw; }
+#panel label { display: block; }
+#panel input {
+  box-sizing: border-box;
+  width: 64%;
+  border: .7cqw solid;
+  color: inherit;
+  padding: 2cqw 1cqw;
+  font: bold max(16px,4cqw) monospace;
+}
+#panel .stats { display: grid; grid-template-columns: 1fr auto; gap: 1cqw; margin: 5cqw 0; }
+#panel .stats b { text-align: right; }
+#panel .barcode {
+  height: 8cqw;
+  background: repeating-linear-gradient(90deg,#210c45 0 1cqw,transparent 1cqw 2cqw,#210c45 2cqw 4cqw,transparent 4cqw 4.6cqw,#210c45 4.6cqw 5cqw,transparent 5cqw 6.5cqw);
+}
+#panel .fine { font-size: 3.6cqw; margin-bottom: 0; }
+#panel ol { padding-left: 10cqw; margin-bottom: 0; }
+#panel li { line-height: 2; border-bottom: .5cqw dotted #c2b79d; overflow-wrap: anywhere; }
+#panel li b { float: right; margin-left: 2cqw; }
+#panel li:first-child { background: #ffe67a; }
+#panel[data-page=trophy] header { background: #703341; color: #ffec84; }
+#panel[data-page=settings] article { background: #d5e0ef; box-shadow: inset -1cqw -1cqw #8897bd, inset 1cqw 1cqw white; }
+#panel[data-page=settings] header { background: #254394; }
+#panel[data-page=calendar] header { background: #b02c46; }
+#panel[data-page=mug] header { background: #703e34; }
+#panel[data-page=telephone] article { background: #cef5db; }
+#sign-score {
+  position: absolute;
+  top: 132cqw;
+  left: 12%;
+  width: 76%;
+  background: #fff0a5; border: .5cqw dashed #87233b; padding: 1.5cqw 0; color: #87233b;
+  font: bold 4cqw 'Courier New',monospace; text-decoration: underline; cursor: pointer;
+}

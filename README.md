@@ -39,3 +39,7 @@ Open [the task picker](http://localhost:5184/?playtest) on the dev server. Pick 
 Scheduling and local records live in `src/progression.ts` and `src/records.ts`. Run timing and HR live in `src/game.ts`. The task rules live in `src/coffee.ts`, `src/forms.ts`, `src/phone.ts`, `src/assignments.ts` and `src/hazards.ts`. The desk papers and green stamp are drawn in `src/forms-art.ts`. Tune the mug and coffee controls in `src/paint.ts`. The office uses the placement variables in `src/office.css`.
 
 Press Start 2P is bundled locally under the [SIL Open Font License](public/font-license.txt).
+
+## Desk controls
+
+Tap the radio or use the computer to cycle music volume. M mutes or restores. Open the handbook for rules, the ID for a local display name and statistics, or the trophy for the top ten finished shifts in this browser. Signing your first dismissal is optional. Calendar, mug and telephone preview future features. Escape closes panels.

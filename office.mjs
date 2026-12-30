@@ -43,10 +43,11 @@ try {
       const trophy = page.locator('[data-prop="trophy"]')
       await trophy.hover()
       assert.equal(await trophy.getAttribute('data-label'), 'LEADERBOARDS')
+      await snap('menu-hover')
       await trophy.click()
+      await page.locator('#close-panel').click()
       assert.ok(await page.locator('#request').isHidden())
       assert.ok(await page.locator('#title').isVisible())
-      await snap('menu-hover')
     }
     if (input === 'touch') await button.tap()
     else if (input === 'mouse') await button.click()

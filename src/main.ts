@@ -1,4 +1,5 @@
-import { setMusicActive } from './music'
+import { finishShift, openPanel } from './desk'
+import { bindRadio, setMusicActive } from './music'
 import { vortex } from './hazard-art'
 import { createShift, jobs } from './progression'
 import { createRecords } from './records'
@@ -59,9 +60,12 @@ const introBubble = get('intro-bubble')
 const skipIntro = get('skip-intro') as HTMLButtonElement
 const replayIntro = get('replay-intro') as HTMLButtonElement
 
+replayIntro.hidden = !introEnabled
 const propsLayer = get('menu-props')
 for (const prop of menuProps) {
-  const el = document.createElement('div')
+  const el = document.createElement('button')
+  el.type = 'button'
+  el.setAttribute('aria-label', prop.label)
   el.className = 'menu-prop'
   el.dataset.prop = prop.id
   el.dataset.label = prop.label
@@ -73,6 +77,8 @@ for (const prop of menuProps) {
     width: prop.width + '%',
     height: prop.height + '%',
   })
+  if (prop.id === 'radio') bindRadio(el)
+  else el.onclick = () => openPanel(prop.id, records.score)
   propsLayer.append(el)
 }
 const clockInAnim = new ClockInPlayer()
@@ -83,6 +89,7 @@ function showMenu() {
   introAnim.cancel()
   introEl.hidden = true
   delete introEl.dataset.beat
+  menu.inert = false
   menu.hidden = false
   menu.classList.remove('fading')
   room.src = officeAssets.frames[0]
@@ -216,6 +223,7 @@ function render() {
     if (!practice && phase === 'result' && run.won && records.record(run.score)) newBest = true
     if (!practice && phase === 'end') {
       setMusicActive(false)
+      finishShift(run.score, records.score)
       const seconds = Math.floor(run.employed / 1000)
       get('best-score').textContent = String(records.score)
       get('new-best').hidden = !newBest
@@ -247,6 +255,7 @@ function start(animate = false) {
   setMusicActive(true)
   clockInAnim.cancel()
   if (animate) {
+    menu.inert = true
     menu.classList.add('fading')
     clockInAnim.start(
       performance.now(),

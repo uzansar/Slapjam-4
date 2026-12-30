@@ -7,6 +7,13 @@
 </head>
 <body>
   <audio id="soundtrack" src="./company-policy.mp3" loop preload="auto"></audio>
+  <dialog id="panel" aria-labelledby="panel-heading">
+    <article>
+      <button id="close-panel" aria-label="Close">X</button>
+      <header id="panel-heading"></header>
+      <div id="panel-body"></div>
+    </article>
+  </dialog>
   <main id="office">
     <img id="room" alt="A smiling intern seated behind an office desk.">
     <div id="menu" tabindex="-1">
@@ -23,13 +30,6 @@
         </svg>
         <span>CLOCK IN</span>
       </button>
-      <button id="music" type="button" class="menu-prop" data-align="left" data-tip="below" aria-label="Background music">
-        <svg viewBox="0 0 19 19" aria-hidden="true" shape-rendering="crispEdges">
-          <rect x="1" y="1" width="17" height="17" rx="2" fill="#fffef1" stroke="#250b45" stroke-width="2"/>
-          <path fill="#250b45" d="M7 6l8-2v8h-1v1h-3v-3h2V7L9 8v6H8v1H5v-3h2Z"/>
-          <path class="muted" stroke="#ca2646" stroke-width="2" d="M4 4L15 15"/>
-        </svg>
-      </button>
       <button id="replay-intro" type="button" class="menu-prop" data-label="REPLAY INTRO" data-align="right" data-tip="below" aria-label="Replay intro">
         <svg viewBox="0 0 19 19" shape-rendering="crispEdges">
           <path fill="#fffef5" d="M2 0h15v1h1v1h1v15h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1Z"/>
@@ -39,7 +39,7 @@
           <path fill="#250b45" d="M8 5h1v9H8v-1H7v-1H6v-1H5v-1H4V9h1V8h1V7h1V6h1ZM14 5h1v9h-1v-1h-1v-1h-1v-1h-1v-1h-1V9h1V8h1V7h1V6h1Z"/>
         </svg>
       </button>
-      <div id="menu-props" aria-hidden="true"></div>
+      <div id="menu-props"></div>
     </div>
     <section id="intro" aria-label="Opening intro" hidden>
       <img id="intro-scene" alt="Intern in student dorm room">
@@ -113,6 +113,7 @@
         </dl>
         <p id="new-best" hidden>NEW PERSONAL BEST!</p>
       </article>
+      <button id="sign-score">What was your name again?</button>
       <button id="retry">REAPPLY FOR INTERNSHIP</button>
       <a href="./">MAIN MENU</a>
     </div>

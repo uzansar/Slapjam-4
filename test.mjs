@@ -533,3 +533,17 @@ test('score records persist and tolerate ties, damaged and unavailable storage',
   assert.ok(blocked.record(3))
   assert.equal(blocked.score,3)
 })
+
+test('local top ten keeps earlier ties and signing only affects the current shift', async () => {
+  const { employee } = await import('./src/employee.ts')
+  const person = employee()
+  person.finish(6)
+  person.rename(' Max ', true)
+  person.rename('Ada', false)
+  for (let i = 0; i < 11; i++) person.finish(i)
+  assert.equal(person.shifts, 12)
+  assert.equal(person.tasks, 61)
+  assert.equal(person.top.length, 10)
+  assert.equal(person.top[0].score, 10)
+  assert.deepEqual(person.top.filter(r => r.score === 6).map(r => r.name), ['Max','Ada'])
+})
