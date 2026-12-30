@@ -1,6 +1,6 @@
 import { soundFrame } from './effects'
 import { finishShift, openPanel } from './desk'
-import { bindRadio, setMusicActive } from './music'
+import { bindRadio, musicLevel, setMusicActive } from './music'
 import { vortex } from './hazard-art'
 import { createShift, jobs } from './progression'
 import { createRecords } from './records'
@@ -93,6 +93,12 @@ for (const prop of menuProps) {
 const clockInAnim = new ClockInPlayer()
 const introAnim = new IntroPlayer()
 const walkIn = new WalkInPlayer()
+const radioNotes = get('radio-notes')
+function syncRadioNotes() {
+  radioNotes.dataset.level = String(musicLevel())
+}
+window.addEventListener('musicchange', syncRadioNotes)
+syncRadioNotes()
 
 function showMenu() {
   walkIn.reset(get('speech'), get)

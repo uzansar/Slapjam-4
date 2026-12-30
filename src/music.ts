@@ -25,6 +25,10 @@ export function musicLabel(): string {
   return ['Mute', 'Low', 'Medium', 'High'][level]
 }
 
+export function musicLevel(): number {
+  return active ? level : 0
+}
+
 function updateLabel() {
   if (!radio) return
   radio.dataset.label = 'MUSIC ' + musicLabel().toUpperCase()
@@ -50,6 +54,7 @@ export function setMusicActive(value: boolean) {
   active = value
   sync()
   if (!value) track.currentTime = 0
+  window.dispatchEvent(new Event('musicchange'))
 }
 
 function changeLevel(next: number) {
