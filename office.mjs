@@ -15,8 +15,6 @@ try {
   gate.resolve()
   await loading.getByRole('alert').waitFor()
   await loading.getByRole('button', { name: 'RELOAD' }).click()
-  await loading.locator('#skip-intro').waitFor({ state: 'visible' })
-  await loading.locator('#skip-intro').click()
   await loading.getByRole('button', { name: 'CLOCK IN', disabled: false }).waitFor()
   await loading.close()
   console.log('Slow loading, failed loading and reload passed')
@@ -31,26 +29,6 @@ try {
     await page.evaluate(() => Promise.all([
       document.fonts.ready, ...Array.from(document.images, image => image.decode())
     ]))
-    const intro = page.locator('#intro')
-    const skip = page.locator('#skip-intro')
-    await intro.waitFor({ state: 'visible' })
-    const skipBox = await skip.boundingBox()
-    assert.ok(skipBox && skipBox.width >= 44 && skipBox.height >= 44)
-    const introFrame = await intro.boundingBox()
-    assert.ok(introFrame)
-    if (input === 'touch') await page.touchscreen.tap(introFrame.x + introFrame.width / 2, introFrame.y + introFrame.height / 2)
-    else await page.mouse.click(introFrame.x + introFrame.width / 2, introFrame.y + introFrame.height / 2)
-    assert.ok(await intro.isVisible())
-    if (input === 'touch') await skip.tap()
-    else await skip.click()
-    await intro.waitFor({ state: 'hidden' })
-
-    if (width === 414) {
-      await page.locator('#replay-intro').click()
-      await intro.waitFor({ state: 'visible' })
-      await skip.click()
-      await intro.waitFor({ state: 'hidden' })
-    }
     const button = page.getByRole('button', { name: 'CLOCK IN', exact: true })
     const room = page.locator('#room')
     const frame = await room.boundingBox()
@@ -92,29 +70,6 @@ try {
     console.log(width, height, input, 'passed')
     await page.close()
   }
-
-  // Capture key intro beats deterministically at 720x1280 for visual review.
-  const introPage = await browser.newPage({ viewport: { width: 720, height: 1280 } })
-  const clock = introPage.clock
-  await clock.install({ time: new Date('2026-01-01T00:00:00Z') })
-  await introPage.goto(url)
-  await introPage.evaluate(() => Promise.all([
-    document.fonts.ready, ...Array.from(document.images, image => image.decode())
-  ]))
-  await introPage.locator('#intro').waitFor({ state: 'visible' })
-  await clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
-  await introPage.locator('#replay-intro').click()
-  await clock.fastForward(1150)
-  await introPage.screenshot({ path: 'test-results/intro-dorm.png' })
-  await clock.fastForward(500)
-  await introPage.screenshot({ path: 'test-results/intro-surprise.png' })
-  await clock.fastForward(3000)
-  await introPage.screenshot({ path: 'test-results/intro-letter.png' })
-  await clock.fastForward(3800)
-  await introPage.screenshot({ path: 'test-results/intro-reveal.png' })
-  await clock.fastForward(2200)
-  await introPage.screenshot({ path: 'test-results/intro-scramble.png' })
-  await introPage.close()
 } finally {
   await browser.close()
 }

@@ -46,11 +46,12 @@ const clockInImages = officeAssets.frames.map(src => {
   image.src = src
   return image
 })
-const introImages = introAssets.map(src => {
+const introEnabled = false
+const introImages = introEnabled ? introAssets.map(src => {
   const image = new Image()
   image.src = src
   return image
-})
+}) : []
 const introEl = get('intro')
 const introScene = get('intro-scene') as HTMLImageElement
 introScene.src = introAssets[0]
@@ -305,11 +306,11 @@ Promise.all([
   ...introImages.map(image => image.decode()),
   ...clockInImages.map(image => image.decode()),
   ...labImages.map(image => image.decode()),
-  ...Array.from(document.images, image => image.decode()),
+  ...Array.from(document.images).filter(image => image.getAttribute('src')).map(image => image.decode()),
   document.fonts.load('16px "Press Start 2P"')
 ]).then(() => {
   clockIn.onclick = () => { if (!clockInAnim.running) start(true) }
-  replayIntro.onclick = () => { if (!clockInAnim.running) playIntro() }
+  replayIntro.onclick = () => { if (introEnabled && !clockInAnim.running) playIntro() }
   if (isPlaytest) {
     import('./playtest').then(({mount}) => {
       completed = mount(selection => {
@@ -317,8 +318,10 @@ Promise.all([
         start(false)
       })
     })
-  } else {
+  } else if (introEnabled) {
     playIntro()
+  } else {
+    setMusicActive(true)
   }
 }, () => {
   get('load-error').hidden = false

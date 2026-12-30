@@ -88,7 +88,7 @@ canvas {
 
 #music { left: 2%; }
 #music[aria-pressed="true"] .muted { display: none; }
-#replay-intro { right: 2%; }
+#replay-intro { right: 2%; cursor: default; }
 #music, #replay-intro {
   position: absolute;
   top: 1.3%;

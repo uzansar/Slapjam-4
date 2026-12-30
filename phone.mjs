@@ -16,9 +16,6 @@ try {
   await page.evaluate(() => Promise.all([
     document.fonts.ready, ...Array.from(document.images, image => image.decode())
   ]))
-  await page.locator('#skip-intro').waitFor({ state: 'visible' })
-  await page.locator('#skip-intro').tap()
-  await page.locator('#intro').waitFor({ state: 'hidden' })
   await clock.pauseAt(new Date('2026-01-01T00:01:00Z'))
   const phase = async expected => {
     assert.equal(await page.getAttribute('#station', 'data-phase'), expected)
