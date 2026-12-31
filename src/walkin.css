@@ -119,3 +119,9 @@
     transform: translateX(-50%) translateY(0) scale(1);
   }
 }
+
+/* Hold the first pose while the player sees what went wrong. */
+#request [class*="walk-in-"], #request #speech, #request #intern-reply {
+  animation-delay: var(--arrival-delay, 0ms);
+  animation-fill-mode: both;
+}

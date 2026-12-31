@@ -1,4 +1,4 @@
-import { officeDamage } from './consequences'
+import { officeDamage, incidentImages } from './consequences'
 import { officeLight } from './daylight'
 import { Invasion } from './invasion'
 import { Waste } from './waste'
@@ -300,7 +300,9 @@ function requestJob(job: Assignment) {
   const reply = get('intern-reply')
   reply.textContent = internReply(completedTasks, requestCount++)
   reply.dataset.stage = String(wearStage(completedTasks))
-  walkIn.play(performance.now(), speaker, speech, room, get, wearFrame(completedTasks), wearTurnFrame(completedTasks))
+  const delay = run?.aftermath ?? 0
+  request.style.setProperty('--arrival-delay', delay + 'ms')
+  walkIn.play(performance.now() + delay, speaker, speech, room, get, wearFrame(completedTasks), wearTurnFrame(completedTasks))
   speech.focus({ preventScroll: true })
 }
 
@@ -315,8 +317,8 @@ function render() {
     controls.hidden = phase !== 'play'
     get('dismissal').hidden = phase !== 'end'
     if (phase === 'request') requestJob(run.job)
-    if (phase === 'result' && !run.won) damage.warning(run.strikes, run.job.kind)
     else walkIn.reset(get('speech'), get)
+    if (phase === 'result' && !run.won) damage.warning(run.job.kind)
 
     if (!practice && phase === 'result' && run.won && records.record(run.score)) newBest = true
     if (!practice && phase === 'result' && run.won) {
@@ -339,6 +341,7 @@ function render() {
       retry.focus({ preventScroll: true })
     }
   }
+  if (phase === 'request') damage.show(run.score,run.elapsed)
   soundFrame(run)
   if (!station.hidden) draw(run)
 }
@@ -426,6 +429,7 @@ const isPlaytest = import.meta.env.DEV && new URLSearchParams(location.search).h
 // Decode every scene before a player can start the run or skip the request.
 Promise.all([
   vortex.decode(),
+  ...incidentImages.map(image => image.decode()),
   ...introImages.map(image => image.decode()),
   ...clockInImages.map(image => image.decode()),
   ...glanceImages.map(image => image.decode()),

@@ -1,228 +1,208 @@
 import type { jobs } from './progression'
+import { daylightStage } from './daylight'
 
 type Kind = typeof jobs[number]
-const ink = '#231338', cream = '#fff4cc', red = '#ee4050', gold = '#ffcf43'
-const violet = '#8548bb', mint = '#81ffdf', blue = '#537add'
-const palette: Record<string,string> = {
-  X:ink, W:cream, Y:gold, R:red, P:'#ff889c', V:violet, B:blue, C:mint,
-  O:'#e98036', T:'#ffbb63', H:'#a34136', S:'#8b98c2', D:'#43446d', A:'#ceeaff',
-  L:'#a8f74b', G:'#36a568', F:'#fff', K:'#12112c', M:'#e380ff'
+type Crop = [number, number, number, number]
+function sheet(name:string) {
+  const img = new Image()
+  img.src = './art/office/' + name + '.png'
+  return img
+}
+const props = sheet('incidents'), loose = sheet('loose-objects')
+export const incidentImages = [props, loose]
+
+// The coordinates below use the original 720 x 1280 painting. The right
+// partition starts at (640, 592), the aisle widens below (502, 648).
+const sprites: Record<Kind, Crop> = {
+  coffee: [23,82,363,303],
+  phone: [425,130,395,241],
+  folders: [856,60,377,329],
+  hamster: [55,533,316,229],
+  accounting: [422,447,397,346],
+  fire: [875,413,364,398],
+  waste: [15,909,389,314],
+  signal: [433,846,350,390],
+  invasion: [851,916,390,239],
+  forms: [892,220,818,560],
+  void: [140,82,670,762]
 }
 
-// The office uses a 180 x 320 logical grid. Both layers are painted only on
-// a timeout, and live inside the request scene so they never appear on menus.
-function painter(ctx: CanvasRenderingContext2D) {
-  function box(x:number,y:number,w:number,h:number,color=ink) {
+function paint(ctx:CanvasRenderingContext2D, kind:Kind, stage:number, tick:number) {
+  const night = stage >= 4 && stage <= 6
+  const step = [0,1,2,2,1,0,-1,-1][tick%8]
+  const dark = '#27154955'
+  function sprite(x:number,y:number,width:number) {
+    const [sx,sy,w,h] = sprites[kind]
+    const sheet = kind==='forms' || kind==='void' ? loose : props
+    ctx.drawImage(sheet,sx,sy,w,h,x,y,width,Math.round(width*h/w))
+  }
+  function ellipse(x:number,y:number,w:number,h:number,color:string) {
     ctx.fillStyle=color
-    ctx.fillRect(x,y,w,h)
+    for(let j=0;j<h;j+=4) {
+      const radius=2*Math.round(w/4*Math.sqrt(Math.max(0,1-((j+2)/h*2-1)**2)))
+      ctx.fillRect(x-radius,y+j,radius*2,4)
+    }
   }
-  function sprite(x:number,y:number,rows:string[],scale=1) {
-    rows.forEach((row,j)=>{
-      for(let i=0;i<row.length;i++){
-        const c=palette[row[i]]
-        if(c) box(x+i*scale,y+j*scale,scale,scale,c)
+  function mote(x:number,y:number,color:string) {
+    ctx.fillStyle=color
+    ctx.fillRect(x-2,y-6,4,12)
+    ctx.fillRect(x-6,y-2,12,4)
+  }
+  function page(x:number,y:number,angle:number,scale:number) {
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.rotate(angle)
+    ctx.scale(scale,scale)
+    ctx.fillStyle='#322650'
+    ctx.fillRect(-20,-24,40,48)
+    ctx.fillStyle='#fff8db'
+    ctx.fillRect(-17,-21,34,42)
+    ctx.fillStyle='#85789e'
+    for(const j of [-12,-4,4])ctx.fillRect(-11,j,22,3)
+    ctx.restore()
+  }
+
+  switch(kind) {
+    case 'coffee':
+      // The cup has rolled away from the cabinet, leaving a trail.
+      for (const [x,y,w] of [[517,778,8],[533,788,12],[547,809,8]])
+        ellipse(x,y,w,Math.max(4,w*.7),'#713522')
+      sprite(514,738,144)
+      break
+    case 'forms':
+      page(549,742,-.42,.67)
+      page(648,768,.28,.8)
+      ellipse(582,842,158,28,dark)
+      sprite(488,760,192)
+      break
+    case 'phone':
+      ellipse(588,812,146,28,dark)
+      sprite(498,742,184)
+      if(tick%7===0)mote(606,839,'#fff483')
+      break
+    case 'folders':
+      ellipse(590,762,136,38,dark)
+      sprite(498,672,178)
+      break
+    case 'hamster':
+      // Paws hang a few pixels over the near divider. Crop the lower part
+      // during the duck so it disappears behind the panel.
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(624,508,66,90)
+      ctx.clip()
+      sprite(628,552+[0,0,0,4,12,20,12,4,0,0,0,0][tick%12],68)
+      ctx.restore()
+      break
+    case 'signal':
+      // Television is wedged against the row of partitions.
+      ellipse(610,724,98,16,dark)
+      sprite(548,610,130)
+      if(tick%5<2)mote(568,656,'#ffef6d')
+      break
+    case 'fire':
+      ellipse(582,738,184,44,'#ff80304a')
+      ellipse(582,742,144,28,'#ffec794d')
+      ellipse(580,748,112,16,dark)
+      for(let i=0;i<4;i++){
+        const rise=(tick*6+i*18)%72
+        const size=22+rise/2
+        ellipse(596+Math.round(rise/4)+i%2*12,576-rise,size,size*.78,'#44365358')
       }
-    })
-  }
-  function oval(x:number,y:number,w:number,h:number,color:string) {
-    for(let j=0;j<h;j++){
-      const span=Math.round(w*Math.sqrt(1-((j+.5)/h*2-1)**2))
-      box(x+Math.floor((w-span)/2),y+j,span,1,color)
-    }
-  }
-  function shadow(x:number,y:number,w:number) { oval(x,y,w,5,'#35123866') }
-  function glint(x:number,y:number,c=cream) {
-    box(x-2,y,5,1,c); box(x,y-2,1,5,c)
-  }
-  function puddle(x:number,y:number,toxic:boolean) {
-    const dark=toxic?'#195c51':'#572337', mid=toxic?'#52cd39':'#913f28'
-    const light=toxic?'#cdff46':'#e69656'
-    for(const [u,v,w,h] of [[0,4,21,8],[9,0,19,10],[20,6,12,7],[34,3,5,3],[-6,9,4,2]]){
-      oval(x+u-1,y+v,w+2,h+1,dark)
-      oval(x+u,y+v,w,h-1,mid)
-      box(x+u+2,y+v+1,Math.max(1,w>>2),1,light)
-    }
-    if(toxic) {
-      glint(x+18,y-1)
-      for(const [u,v] of [[6,1],[12,-3],[26,3]]){
-        oval(x+u,y+v,4,4,dark);box(x+u+1,y+v,2,3,light)
+      sprite(484,542,202)
+      for(let i=0;i<5;i++){
+        const rise=(tick*8+i*16)%80
+        ctx.fillStyle=i%2?'#ff9a34':'#ffe672'
+        ctx.fillRect(550+i*26+step*3,594-rise,4,8)
       }
-    }
+      break
+    case 'accounting':
+      // Hide the bases behind the three actual cubicle edges.
+      ctx.save()
+      ctx.beginPath()
+      ctx.moveTo(550,420)
+      ctx.lineTo(720,420)
+      ctx.lineTo(720,574)
+      ctx.lineTo(690,574)
+      ctx.lineTo(690,592)
+      ctx.lineTo(640,592)
+      ctx.lineTo(640,570)
+      ctx.lineTo(550,570)
+      ctx.closePath()
+      ctx.clip()
+      sprite(552+step*2,454-step*2,172)
+      ctx.restore()
+      break
+    case 'void':
+      // Gravity has let go of the furniture. Keep its shadow on the floor.
+      ellipse(586,798,112,22,'#23154a45')
+      sprite(504,520-step*6,154)
+      page(494,500-step*4,-.61+step*.06,.72)
+      page(676,566-step*6,.55+step*.1,.85)
+      page(559,726-step*7,.28-step*.09,.8)
+      break
+    case 'waste':
+      ellipse(584,744,174,54,'#adff4840')
+      sprite(500,660,166)
+      for(let i=0;i<3;i++){
+        const rise=(tick*4+i*12)%36
+        ellipse(614+16*i,782-rise,8,8,'#bdff3c')
+      }
+      break
+    case 'invasion':
+      // Outside the glass, in the second pane from the right.
+      for(let j=0;j<60;j+=4){
+        ctx.fillStyle='#adff984a'
+        ctx.fillRect(546-j/2,490+j,34+j,4)
+      }
+      sprite(500,422+step*2,122)
+      break
   }
-  function splash(toxic:boolean) {
-    const dark=toxic?'#155548':'#67263b', mid=toxic?'#60cb28':'#a34827'
-    const light=toxic?'#ceff54':'#f19b50'
-    for(const [x,y,r,len] of [[6,113,3,5],[13,118,5,13],[24,114,8,19],[31,119,4,9],[33,105,2,2],[17,109,2,2],[5,127,2,2]]){
-      box(x-2,y,4,len,dark);oval(x-2,y+len-2,4,4,dark)
-      oval(x-r,y-r,2*r,2*r,dark)
-      oval(x-r+1,y-r+1,2*r-2,2*r-2,mid)
-      box(x-1,y,2,len,mid);box(x-r+2,y-1,2,1,light)
-    }
-    if(toxic){glint(27,112);glint(12,121)}
+
+  if (night && kind!=='invasion') {
+    ctx.save()
+    ctx.globalCompositeOperation='source-atop'
+    ctx.fillStyle=kind==='fire'||kind==='waste'?'#44459a14':'#1f297035'
+    ctx.fillRect(0,0,720,1280)
+    ctx.restore()
   }
-  function paper(x:number,y:number,slant:number,folder=false) {
-    const color=folder?gold:'#fff8db'
-    for(let j=0;j<15;j++){
-      const a=x+Math.floor(j*slant/5)
-      box(a,y+j,20,1)
-      if(j>0 && j<14) box(a+1,y+j,18,1,j===13?'#cc946d':color)
-      if(!folder && (j===3||j===5||j===7))box(a+3,y+j,j===7?7:13,1,'#817292')
-      if(!folder && j>=8 && j<=11)box(a+10,y+j,8,1,j===8||j===11?red:'#ffac93')
-      if(folder && j===3)box(a+1,y+j,18,1,'#d7772d')
-    }
-    if(folder){
-      box(x+1,y-3,9,4);box(x+2,y-2,7,4,gold)
-      box(x+6,y+6,10,5,cream);box(x+8,y+8,6,1,'#98614b')
-    }
-  }
-  function hamster(x:number,y:number) {
-    sprite(x,y,[
-      '..XXX.....XXX..','.XTPX.XXX.XPTX.','.XTOXTTTTTXOTX.',
-      '..XTTTWWTTTTX..','.XOTTTWWTTTTOX.','.XTXXTWWWTXXTX.',
-      'XTTFXWWWWWXFTTX','XOWXXWWWWWXXWOX','XWPWWWXXXWWWPWX',
-      'XWWWWWWPWWWWWWX','.XWWWWXWXWWWWX.','..XWPWWWWWPWX..',
-      '...XXPXXXPXX...','.....X...X.....'
-    ],2)
-  }
-  function tentacle(x:number,y:number,flip:number) {
-    // Taper the curl and put pink suckers along its inner edge.
-    for(let i=0;i<30;i++){
-      const w=12-Math.floor(i/3)
-      const a=x+Math.round(flip*8*Math.sin(i/6))
-      box(a,y-i,w,1)
-      box(a+1,y-i,w-2,1,violet)
-      if(w>5)box(a+2,y-i,2,1,'#b474ef')
-      if(i%5===2&&w>5)box(a+w-4,y-i,3,2,'#ff95bb')
-    }
-  }
-  function fire(x:number,y:number) {
-    sprite(x,y,[
-      '.......X.....','......XRX....','.....XROX....','..X..XROOX...',
-      '.XRX.XRYOX...','.XROXROYOX.X.','.XROOOYYOXXRX','XROOOYYYOOORX',
-      'XROYYYYYYOORX','XROYWWYYYOORX','XROYWFWYYOORX','.XROWWWYOORX.',
-      '..XROYYOORX..','...XXXXXXX...'
-    ],2)
-    box(x+5,y-2,2,3,red);box(x+17,y-6,2,3,gold)
-  }
-  function handset(x:number,y:number) {
-    sprite(x,y,[
-      '...XXXXXXXXX...','.XXPPPRRRRRRXX.','XPRRRRRRRRRRRRX',
-      'XRRRHXXXXXHRRRX','XRRHX.....XHRRX','XHHHX.....XHHHX',
-      '.XXX.......XXX.'
-    ],2)
-  }
-  function saucer(x:number,y:number) {
-    sprite(x,y,[
-      '.....XXXXX.....','....XCCCCCX....','...XCFCCBBCX...','...XCCBBBBBX...',
-      '..XXBBBBBBBXX..','.XAAASSSSSSSSX.','XSSSSSSSSSSSSSX','XDYDDDYDDDYDDDX',
-      '.XXDDDDDDDDDXX.','...XXXXXXXXX...'
-    ],2)
-  }
-  function hole(x:number,y:number) {
-    for(const [r,c] of [[13,ink],[12,'#ed6239'],[10,gold],[9,'#110e29']] as const)
-      oval(x-r,y-r,r*2,r*2,c)
-    for(let i=-18;i<=18;i++){
-      const a=y-Math.round(i/5)
-      box(x+i,a-2,1,5,'#e5512c');box(x+i,a-1,1,2,gold)
-      if(Math.abs(i)<13)box(x+i,a-1,1,1,cream)
-    }
-    glint(x-12,y-10);glint(x+14,y+8)
-  }
-  function antenna(x:number,y:number) {
-    sprite(x,y,[
-      'XX...........XX','XAX.........XAX','.XSX.......XSX.',
-      '..XSX.....XSX..','...XSX...XSX...','....XX..XSX....',
-      '...XX..XSX.....','..XSX.XSX......','...XSXSX.......',
-      '....XSX........','..XXXXXXX......','.XASSSSSDX.....',
-      '.XDDDDDDDX.....','..XXXXXXX......'
-    ],2)
-    glint(x+7,y+10,gold)
-  }
-  function desk(kind:Kind) {
-    switch(kind){
-      case 'coffee': puddle(117,266,false);break
-      case 'waste': puddle(44,264,true);break
-      case 'forms':
-        shadow(34,272,42);paper(34,257,2);paper(54,260,-2);paper(42,261,1);break
-      case 'folders':
-        shadow(24,271,40);paper(26,254,-1,true);paper(35,258,2);paper(42,260,-2,true);break
-      case 'phone':
-        for(let i=0;i<7;i++)oval(113+i*4,277+i%2,6,4,ink)
-        shadow(92,274,33);handset(93,263);break
-      case 'signal':
-        shadow(58,269,24);antenna(55,243);glint(77,254,gold);break
-      case 'hamster':
-        shadow(5,256,29);hamster(5,231);break
-      case 'fire':
-        shadow(31,271,32);paper(33,259,2);fire(33,245);break
-      case 'accounting':
-        oval(109,271,26,7,ink);tentacle(115,274,1);break
-      case 'void':
-        shadow(85,274,28);hole(99,258);break
-      case 'invasion':
-        shadow(44,271,36);saucer(46,253)
-        for(const x of [40,80])glint(x,267,gold)
-        break
-    }
-  }
-  function background(kind:Kind) {
-    switch(kind){
-      case 'coffee': splash(false);break
-      case 'waste': splash(true);break
-      case 'forms':
-        paper(5,104,2);paper(17,118,-1);paper(6,129,1)
-        for(const [x,y] of [[14,104],[26,118],[15,129]])box(x,y,3,3,red)
-        break
-      case 'folders':
-        box(0,151,36,5);box(0,152,35,2,'#b5c6e8')
-        for(const [x,y,c] of [[2,146,blue],[5,141,red],[1,136,mint],[4,131,gold]] as const){
-          box(x,y,30,6);box(x+1,y+1,28,4,c);box(x+4,y+2,11,2,cream)
-        }
-        paper(7,116,-1,true);break
-      case 'phone':
-        box(12,104,14,10);box(13,105,12,8,'#b4c3dd');box(16,108,6,4)
-        box(18,110,2,39)
-        for(let i=0;i<9;i++)box(16,110+i*4,6,2)
-        handset(4,137);break
-      case 'signal':
-        box(3,111,34,27);box(5,113,30,23,'#554670');box(7,115,26,17,ink)
-        for(let j=0;j<14;j++)for(let i=0;i<12;i++)
-          box(8+i*2,116+j,2,1,[cream,'#53619a','#97a5dd',ink][(i*7+j*3+i*j*j)%4])
-        box(28,133,4,2,red);glint(6,109,gold);glint(34,139,gold);break
-      case 'hamster':
-        hamster(2,129);box(0,155,32,2,ink);box(1,155,30,1,cream);break
-      case 'fire':
-        for(const [x,y,w] of [[9,120,19],[5,109,20],[11,97,23]])
-          oval(x,y,w,16,'#443453cc')
-        fire(4,128);break
-      case 'accounting':
-        box(0,138,33,7);box(1,139,31,5,'#653574')
-        tentacle(14,141,1);tentacle(5,142,-.45)
-        box(0,143,33,2,'#7994bb');break
-      case 'void':hole(21,119);break
-      case 'invasion':
-        for(let i=0;i<30;i++)box(14-(i>>2),120+i,10+(i>>2)*2,1,'#bfff5488')
-        saucer(4,104);glint(16,140);glint(25,130);break
-    }
-  }
-  return {desk,background}
 }
 
 export function officeDamage(request:HTMLElement) {
   const layer=document.createElement('canvas')
-  layer.width=180
-  layer.height=320
+  layer.width=360
+  layer.height=640
   layer.id='office-damage'
   layer.setAttribute('aria-hidden','true')
-  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1'
+  // First child, no z-index. Coworkers and speech always paint in front.
+  layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
   request.prepend(layer)
   const ctx=layer.getContext('2d')!
-  const art=painter(ctx)
+  ctx.scale(.5,.5)
+  ctx.imageSmoothingQuality='high'
+  let latest:Kind|undefined
+  let previous=-1
+  function reset(){
+    latest=undefined
+    previous=-1
+    ctx.clearRect(0,0,720,1280)
+  }
   return {
-    warning(strikes:number,kind:Kind){
-      if(strikes===1) art.desk(kind)
-      if(strikes===2) art.background(kind)
+    warning(kind:Kind) {
+      reset()
+      latest=kind
     },
-    reset(){ctx.clearRect(0,0,180,320)}
+    show(score:number,elapsed:number) {
+      if(!latest)return
+      const stage=daylightStage(score)
+      const still=latest==='coffee'||latest==='folders'||latest==='forms'
+      const tick=still?0:Math.floor(elapsed/140)
+      const key=stage+8*tick
+      if(previous===key)return
+      previous=key
+      ctx.clearRect(0,0,720,1280)
+      paint(ctx,latest,stage,tick)
+    },
+    reset
   }
 }

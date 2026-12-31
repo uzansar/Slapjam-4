@@ -1,5 +1,6 @@
 export const timing = {
   request: 2700,
+  aftermath: 1000,
   command: 1300,
   play: 10000,
   success: 1450,
@@ -31,6 +32,8 @@ export class Run<T extends Job> {
     this.job = makeJob(this.assignment, false)
   }
 
+  // Only the first return after a warning gets an unobstructed view.
+  get aftermath() { return this.strikes && !this.won ? timing.aftermath : 0 }
   get elapsed() { return this.last - this.since }
   get employed() { return this.last - this.start }
   get remaining() { return Math.max(0, timing.play - this.elapsed) }
@@ -56,7 +59,7 @@ export class Run<T extends Job> {
     this.last = now
     switch (this.phase) {
       case 'request':
-        if (skipRequest || this.elapsed >= timing.request) this.enter('command')
+        if (skipRequest || this.elapsed >= timing.request + this.aftermath) this.enter('command')
         break
       case 'command':
         if (this.elapsed >= timing.command) this.enter('play')
