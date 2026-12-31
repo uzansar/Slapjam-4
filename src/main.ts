@@ -1,3 +1,4 @@
+import { officeDamage } from './consequences'
 import { officeLight } from './daylight'
 import { Invasion } from './invasion'
 import { Waste } from './waste'
@@ -33,6 +34,7 @@ const office = get('office')
 const station = get('station')
 const controls = get('controls')
 const request = get('request')
+const damage = officeDamage(request)
 const retry = get('retry')
 const clockIn = get('clock-in') as HTMLButtonElement
 
@@ -256,6 +258,7 @@ function render() {
     controls.hidden = phase !== 'play'
     get('dismissal').hidden = phase !== 'end'
     if (phase === 'request') requestJob(run.job)
+    if (phase === 'result' && !run.won) damage.warning(run.strikes, run.job.kind)
     else walkIn.reset(get('speech'), get)
 
     if (!practice && phase === 'result' && run.won && records.record(run.score)) newBest = true
@@ -291,6 +294,7 @@ let practice: Practice | undefined
 let completed: ((won: boolean) => void) | undefined
 
 function start(animate = false) {
+  damage.reset()
   setDaylight(0)
   setMusicActive(true)
   clockInAnim.cancel()
