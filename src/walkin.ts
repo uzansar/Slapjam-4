@@ -112,6 +112,7 @@ export class WalkInPlayer {
   private lastSrc = ''
   private cue: Cue = cues.manager
   private basePose: string = officeAssets.frames[5]
+  private turnPose: string = officeAssets.frames[5]
   private roomEl?: HTMLImageElement
 
   play(
@@ -121,11 +122,13 @@ export class WalkInPlayer {
     roomEl: HTMLImageElement,
     getEl: (id: string) => HTMLElement,
     basePose: string = officeAssets.frames[5],
+    turnPose: string = basePose,
   ) {
     this.reset(speechEl, getEl)
     const cue = cues[speaker] ?? cues.manager
     this.cue = cue
     this.basePose = basePose
+    this.turnPose = turnPose
     if (cue.targetId && cue.walkClass) {
       const target = getEl(cue.targetId)
       void target.offsetWidth
@@ -137,7 +140,7 @@ export class WalkInPlayer {
     void replyEl.offsetWidth
     replyEl.classList.add(cue.replyClass)
 
-    if (this.basePose !== officeAssets.frames[5]) {
+    if (this.basePose === this.turnPose) {
       roomEl.src = this.basePose
       return
     }
@@ -153,11 +156,15 @@ export class WalkInPlayer {
     if (!this.active || !this.roomEl) return
     const elapsed = Math.max(0, now - this.startAt)
     const src =
-      elapsed < this.cue.blinkAt
-        ? officeAssets.frames[5]
+      this.basePose === officeAssets.frames[5]
+        ? elapsed < this.cue.blinkAt
+          ? this.basePose
+          : elapsed < this.cue.turnAt
+            ? glanceAssets.blink
+            : this.turnPose
         : elapsed < this.cue.turnAt
-          ? glanceAssets.blink
-          : this.cue.endPose
+          ? this.basePose
+          : this.turnPose
     if (src !== this.lastSrc) {
       this.lastSrc = src
       this.roomEl.src = src

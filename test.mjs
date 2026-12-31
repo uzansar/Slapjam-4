@@ -5,7 +5,7 @@ import { createRecords } from './src/records.ts'
 import { Accounting, Fire, VoidTask, tickAssignment } from './src/hazards.ts'
 import { Deck, Folders, Signal, Hamster } from './src/assignments.ts'
 import { Phone, PhoneDeck, boards } from './src/phone.ts'
-import { internReply, wearFrame, wearStage } from './src/intern.ts'
+import { internReply, wearFrame, wearStage, wearTurnFrame } from './src/intern.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Run, timing } from './src/game.ts'
@@ -564,6 +564,10 @@ test('wearStage maps completed tasks to stages 0..5 at 0/5/10/15/20/25+', () => 
     [0,5,10,15,20,25].map(wearFrame),
     ['./art/office/clockin-5.png','./art/office/wear-1.png','./art/office/wear-2.png','./art/office/wear-3.png','./art/office/wear-4.png','./art/office/wear-5.png']
   )
+  assert.deepEqual(
+    [0,5,10,15,20,25].map(wearTurnFrame),
+    ['./art/office/clockin-5-turn.png','./art/office/wear-1-turn.png','./art/office/wear-2-turn.png','./art/office/wear-3-turn.png','./art/office/wear-4-turn.png','./art/office/wear-5.png']
+  )
 })
 
 test('internReply rotates approved pools and locks to ellipsis at stage 5', () => {
@@ -627,4 +631,49 @@ test('four-way aim, missed shots, cooldown and all four saucer formations', () =
     assert.ok(time<10000)
     assert.ok(job.release(false))
   }
+})
+
+test('achievements unlock all 14 milestones, enforce rules, and persist equipped cosmetics', async () => {
+  const map = new Map()
+  globalThis.localStorage = {
+    getItem: k => map.get(k) ?? null,
+    setItem: (k, v) => { map.set(k, v) },
+    removeItem: k => { map.delete(k) },
+  }
+  const { createAchievements } = await import('./src/achievements.ts')
+  const store = createAchievements()
+  assert.equal(store.unlockedCount(), 0)
+
+  // 3x3 phone should NOT unlock hot-line, only first-cup
+  assert.deepEqual(store.recordWin({ kind: 'phone', score: 1, strikes: 0, phoneSize: 3 }).map(a => a.id), ['first-cup'])
+  // 4x4 phone unlocks hot-line
+  assert.deepEqual(store.recordWin({ kind: 'phone', score: 2, strikes: 0, phoneSize: 4 }).map(a => a.id), ['hot-line'])
+  // Score 10 with 1 strike does NOT unlock clean-desk
+  assert.deepEqual(store.recordWin({ kind: 'forms', score: 10, strikes: 1 }).map(a => a.id), ['paper-pusher'])
+  // Score 10 with 0 strikes unlocks clean-desk
+  assert.deepEqual(store.recordWin({ kind: 'waste', score: 10, strikes: 0 }).map(a => a.id), ['hazardous-duty', 'clean-desk'])
+  // Remaining task & score milestones
+  store.recordWin({ kind: 'fire', score: 15, strikes: 0 })
+  store.recordWin({ kind: 'hamster', score: 25, strikes: 1 })
+  store.recordWin({ kind: 'accounting', score: 35, strikes: 2 })
+  store.recordWin({ kind: 'signal', score: 36, strikes: 2 })
+  store.recordWin({ kind: 'void', score: 37, strikes: 2 })
+  store.recordWin({ kind: 'invasion', score: 38, strikes: 2 })
+  assert.equal(store.unlockedCount(), 14)
+
+  assert.equal(store.equip('mug', 'mug-red'), true)
+  assert.equal(store.equip('badge', 'badge-one'), true)
+  assert.equal(store.equipped('mug'), 'mug-red')
+
+  // Reload from storage and verify persistence
+  const reloaded = createAchievements()
+  assert.equal(reloaded.unlockedCount(), 14)
+  assert.equal(reloaded.equipped('mug'), 'mug-red')
+  assert.equal(reloaded.equipped('badge'), 'badge-one')
+
+  // Damaged storage recovers safely
+  globalThis.localStorage = { getItem: () => '{bad', setItem: () => { throw Error('full') } }
+  const safe = createAchievements()
+  assert.equal(safe.unlockedCount(), 0)
+  assert.equal(safe.equip('mug', 'mug-red'), false)
 })

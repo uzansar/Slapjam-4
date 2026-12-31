@@ -2,6 +2,7 @@ import { cycleLevel, levelName } from './effects'
 import './desk.css'
 import { employee } from './employee'
 import { cycleMusic, musicLabel } from './music'
+import { achievementStore, achievements, slotNames, slots } from './achievements'
 
 const panel = document.querySelector<HTMLDialogElement>('#panel')!
 const body = document.querySelector<HTMLElement>('#panel-body')!
@@ -59,6 +60,8 @@ function identity(best: number, signing: boolean) {
       Tasks in finished shifts <b>${profile.tasks}</b></div>
     <div class="barcode"></div>
     <p class="fine">Local to this browser. ${signing ? 'Close to keep Intern.' : 'Name changes apply to future shifts.'}</p>`
+  const photo = body.querySelector<HTMLElement>('.photo')
+  if (photo) photo.style.backgroundImage = "url('./art/office/clockin-0.png')"
   const input = body.querySelector('input')!
   input.value = profile.name
   body.querySelector('form')!.onsubmit = e => {
@@ -90,9 +93,106 @@ function updateMusic() {
 window.addEventListener('musicchange', updateMusic)
 
 const later: Record<string, [string,string]> = {
-  calendar: ['ACHIEVEMENTS', 'Your performance review has been rescheduled. Again.'],
-  mug: ['COSMETICS', 'Your request for a second mug is awaiting approval.'],
   telephone: ['PRIVATE ROOMS', 'All operators are busy. Please remain employed.']
+}
+
+function renderAchievements() {
+  heading.textContent = 'ACHIEVEMENTS'
+  const count = achievementStore.unlockedCount()
+  const total = achievements.length
+  const pct = Math.round((count / total) * 100)
+  body.innerHTML = `
+    <div class="ach-summary"><span>COMPANY CO.</span><span>${count} / ${total}</span></div>
+    <div class="ach-bar"><div class="ach-fill" style="width:${pct}%"></div></div>
+    <div class="ach-list"></div>`
+  const list = body.querySelector('.ach-list')!
+  for (const ach of achievements) {
+    const unlocked = achievementStore.isUnlocked(ach.id)
+    const active = achievementStore.equipped(ach.cosmetic.slot) === ach.cosmetic.id
+    const card = document.createElement('div')
+    card.className = 'ach-card'
+    card.dataset.unlocked = String(unlocked)
+
+    const head = document.createElement('div')
+    head.className = 'ach-head'
+    const title = document.createElement('span')
+    title.textContent = ach.name
+    const status = document.createElement('span')
+    status.className = 'ach-status'
+    status.textContent = unlocked ? 'UNLOCKED' : 'LOCKED'
+    head.append(title, status)
+
+    const cond = document.createElement('div')
+    cond.className = 'ach-cond'
+    cond.textContent = ach.condition
+
+    const sub = document.createElement('div')
+    sub.className = 'ach-sub'
+    sub.textContent = ach.subtitle
+
+    const foot = document.createElement('div')
+    foot.className = 'ach-foot'
+    const reward = document.createElement('span')
+    reward.innerHTML = `Reward: <b>${ach.cosmetic.name}</b>`
+    foot.append(reward)
+
+    if (unlocked) {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.textContent = active ? 'EQUIPPED' : 'EQUIP'
+      btn.onclick = () => {
+        achievementStore.equip(ach.cosmetic.slot, active ? '' : ach.cosmetic.id)
+        renderAchievements()
+      }
+      foot.append(btn)
+    }
+
+    card.append(head, cond, sub, foot)
+    list.append(card)
+  }
+}
+
+function renderCosmetics() {
+  heading.textContent = 'COSMETICS'
+  body.innerHTML = '<small>COMPANY CO. / DESK WARDROBE</small><p>Customize your desk props and ID badge. Unlock more via Calendar achievements.</p><div class="cos-groups"></div>'
+  const groups = body.querySelector('.cos-groups')!
+  for (const slot of slots) {
+    const group = document.createElement('div')
+    group.className = 'cos-group'
+    const h3 = document.createElement('h3')
+    h3.textContent = slotNames[slot]
+    const row = document.createElement('div')
+    row.className = 'cos-row'
+
+    const current = achievementStore.equipped(slot)
+    const def = document.createElement('button')
+    def.type = 'button'
+    def.textContent = 'Standard'
+    def.dataset.active = String(current === '')
+    def.onclick = () => {
+      achievementStore.equip(slot, '')
+      renderCosmetics()
+    }
+    row.append(def)
+
+    for (const ach of achievements.filter(a => a.cosmetic.slot === slot)) {
+      const unlocked = achievementStore.isUnlocked(ach.id)
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.dataset.active = String(current === ach.cosmetic.id)
+      btn.disabled = !unlocked
+      btn.textContent = unlocked ? ach.cosmetic.name : `Locked · ${ach.condition}`
+      if (unlocked) {
+        btn.onclick = () => {
+          achievementStore.equip(slot, ach.cosmetic.id)
+          renderCosmetics()
+        }
+      }
+      row.append(btn)
+    }
+    group.append(h3, row)
+    groups.append(group)
+  }
 }
 
 export function openPanel(id: string, best: number) {
@@ -101,6 +201,8 @@ export function openPanel(id: string, best: number) {
   if (page === 'handbook') handbook()
   else if (page === 'id-badge' || page === 'signature') identity(best, page === 'signature')
   else if (page === 'trophy') leaderboard()
+  else if (page === 'calendar') renderAchievements()
+  else if (page === 'mug') renderCosmetics()
   else if (page === 'settings') {
     heading.textContent = 'CompanyOS'
     body.innerHTML = '<small>CONTROL PANEL / AUDIO</small><h2>Settings</h2><button id="level"></button><p>Tap to cycle volume. M mutes or restores music.</p>'

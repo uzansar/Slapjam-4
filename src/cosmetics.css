@@ -1,0 +1,61 @@
+#cosmetics {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cosmetic-item {
+  position: absolute;
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.ach-toast {
+  position: absolute;
+  left: 2%;
+  top: 1.7%;
+  width: 27.5%;
+  max-width: 27.5%;
+  min-height: 10.6%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 1.2cqw 1.4cqw;
+  background: #250b45;
+  color: #ffe624;
+  border: 0.65cqw solid #ffe624;
+  box-shadow: 0 0 0 0.65cqw #250b45, 0 1.2cqw #180d39aa;
+  pointer-events: none;
+  z-index: 20;
+  animation: ach-pop 2400ms steps(2, end) forwards;
+}
+
+.ach-toast[hidden] {
+  display: none;
+}
+
+.ach-toast-tag {
+  display: block;
+  font-size: 1.7cqw;
+  line-height: 1.2;
+  color: #64ff93;
+  margin-bottom: 0.7cqw;
+}
+
+.ach-toast-name {
+  display: block;
+  font-size: 2.15cqw;
+  line-height: 1.3;
+  color: #fffef5;
+  overflow-wrap: anywhere;
+}
+
+@keyframes ach-pop {
+  0%   { opacity: 0; transform: translateY(-1.5cqw); }
+  10%  { opacity: 1; transform: translateY(0); }
+  85%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-0.8cqw); }
+}

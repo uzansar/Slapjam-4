@@ -15,6 +15,19 @@ export function wearFrame(completed: number): string {
   return wearAssets[wearStage(completed)]
 }
 
+export const wearTurnAssets = [
+  './art/office/clockin-5-turn.png',
+  './art/office/wear-1-turn.png',
+  './art/office/wear-2-turn.png',
+  './art/office/wear-3-turn.png',
+  './art/office/wear-4-turn.png',
+  './art/office/wear-5.png',
+] as const
+
+export function wearTurnFrame(completed: number): string {
+  return wearTurnAssets[wearStage(completed)]
+}
+
 export const replyPools: readonly (readonly string[])[] = [
   ['On it!', 'Right away!', 'Happy to help!'],
   ['Sure thing!', 'Got it.', 'Can do!'],

@@ -9,7 +9,8 @@ import { vortex } from './hazard-art'
 import { createShift, jobs } from './progression'
 import { createRecords } from './records'
 import { WalkInPlayer, glanceAssets } from './walkin'
-import { internReply, wearAssets, wearFrame, wearStage } from './intern'
+import { internReply, wearAssets, wearFrame, wearStage, wearTurnAssets, wearTurnFrame } from './intern'
+import { achievementStore, type Achievement } from './achievements'
 import { IntroPlayer, introAssets } from './intro'
 import { ClockInPlayer, menuProps, officeAssets } from './clockin'
 import { Fire, Accounting, VoidTask, tickAssignment, type Hazard } from './hazards'
@@ -20,6 +21,7 @@ const phoneDecks = phoneBoards.map(list => new PhoneDeck(list.length))
 import { board } from './phone-art'
 import '@fontsource/press-start-2p/latin.css'
 import './office.css'
+import './cosmetics.css'
 import './walkin.css'
 import './intro.css'
 import './station.css'
@@ -68,6 +70,11 @@ const wearImages = wearAssets.slice(1).map(src => {
   image.src = src
   return image
 })
+const wearTurnImages = wearTurnAssets.slice(0, 5).map(src => {
+  const image = new Image()
+  image.src = src
+  return image
+})
 const introEnabled = false
 const introImages = introEnabled ? introAssets.map(src => {
   const image = new Image()
@@ -111,6 +118,56 @@ function syncRadioNotes() {
 }
 window.addEventListener('musicchange', syncRadioNotes)
 syncRadioNotes()
+
+const cosmeticsLayer = get('cosmetics')
+function renderCosmetics() {
+  const nodes = achievementStore.equippedCosmetics().map(item => {
+    const img = document.createElement('img')
+    img.className = 'cosmetic-item'
+    img.dataset.slot = item.slot
+    img.src = item.asset
+    img.alt = ''
+    Object.assign(img.style, {
+      left: item.left + '%',
+      top: item.top + '%',
+      width: item.width + '%',
+      height: item.height + '%',
+    })
+    return img
+  })
+  cosmeticsLayer.replaceChildren(...nodes)
+}
+window.addEventListener('cosmeticschange', renderCosmetics)
+renderCosmetics()
+
+const toastQueue: Achievement[] = []
+let toastActive = false
+function nextToast() {
+  const officeToast = get('office-toast')
+  const stationToast = get('station-toast')
+  const item = toastQueue.shift()
+  if (!item) {
+    toastActive = false
+    officeToast.hidden = true
+    stationToast.hidden = true
+    return
+  }
+  toastActive = true
+  for (const el of [officeToast, stationToast]) {
+    el.innerHTML = '<span class="ach-toast-tag">★ UNLOCKED</span><span class="ach-toast-name"></span>'
+    el.querySelector('.ach-toast-name')!.textContent = item.name
+    el.hidden = false
+    el.style.animation = 'none'
+    void el.offsetWidth
+    el.style.animation = ''
+  }
+  window.setTimeout(nextToast, 2400)
+}
+function queueAchievements(list: Achievement[]) {
+  if (!list.length) return
+  toastQueue.push(...list)
+  if (!toastActive) nextToast()
+}
 
 function showMenu() {
   setDaylight(0)
@@ -243,7 +300,7 @@ function requestJob(job: Assignment) {
   const reply = get('intern-reply')
   reply.textContent = internReply(completedTasks, requestCount++)
   reply.dataset.stage = String(wearStage(completedTasks))
-  walkIn.play(performance.now(), speaker, speech, room, get, wearFrame(completedTasks))
+  walkIn.play(performance.now(), speaker, speech, room, get, wearFrame(completedTasks), wearTurnFrame(completedTasks))
   speech.focus({ preventScroll: true })
 }
 
@@ -262,6 +319,14 @@ function render() {
     else walkIn.reset(get('speech'), get)
 
     if (!practice && phase === 'result' && run.won && records.record(run.score)) newBest = true
+    if (!practice && phase === 'result' && run.won) {
+      queueAchievements(achievementStore.recordWin({
+        kind: run.job.kind,
+        score: run.score,
+        strikes: run.strikes,
+        phoneSize: run.job.kind === 'phone' ? run.job.size : undefined,
+      }))
+    }
     if (!practice && phase === 'end') {
       setMusicActive(false)
       finishShift(run.score, records.score)
@@ -365,6 +430,7 @@ Promise.all([
   ...clockInImages.map(image => image.decode()),
   ...glanceImages.map(image => image.decode()),
   ...wearImages.map(image => image.decode()),
+  ...wearTurnImages.map(image => image.decode()),
   ...labImages.map(image => image.decode()),
   ...Array.from(document.images).filter(image => image.getAttribute('src')).map(image => image.decode()),
   document.fonts.load('16px "Press Start 2P"')
