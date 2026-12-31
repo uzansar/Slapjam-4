@@ -1,3 +1,4 @@
+import { officeLight } from './daylight'
 import { Invasion } from './invasion'
 import { Waste } from './waste'
 import { soundFrame } from './effects'
@@ -36,6 +37,7 @@ const retry = get('retry')
 const clockIn = get('clock-in') as HTMLButtonElement
 
 const room = get('room') as HTMLImageElement
+const setDaylight = officeLight(room)
 const menu = get('menu')
 const menuOutlines = get('menu-outlines') as HTMLImageElement
 
@@ -109,6 +111,7 @@ window.addEventListener('musicchange', syncRadioNotes)
 syncRadioNotes()
 
 function showMenu() {
+  setDaylight(0)
   walkIn.reset(get('speech'), get)
   setMusicActive(true)
   introAnim.cancel()
@@ -234,6 +237,7 @@ function requestJob(job: Assignment) {
   if (second) speech.replaceChildren(first + (job.kind === 'fire' || job.kind === 'void' ? ' ' : ''), emphasis)
   else speech.replaceChildren(first)
   const completedTasks = run?.score ?? 0
+  setDaylight(completedTasks)
   const reply = get('intern-reply')
   reply.textContent = internReply(completedTasks, requestCount++)
   reply.dataset.stage = String(wearStage(completedTasks))
@@ -287,6 +291,7 @@ let practice: Practice | undefined
 let completed: ((won: boolean) => void) | undefined
 
 function start(animate = false) {
+  setDaylight(0)
   setMusicActive(true)
   clockInAnim.cancel()
   if (animate) {
