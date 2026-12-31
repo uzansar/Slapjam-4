@@ -574,17 +574,20 @@ test('internReply rotates approved pools and locks to ellipsis at stage 5', () =
   assert.deepEqual([0,1,2].map(t => internReply(25, t)), ['...', '...', '...'])
 })
 
-test('a misrouted load returns and each tier can recover inside ten seconds', () => {
+test('a misrouted load bursts and each tier can recover inside ten seconds', () => {
   for(let tier=0;tier<4;tier++) {
     const job = new Waste(tier,()=>.8)
     const run = new Run(0,()=>job)
     run.tick(0,true)
     let now=timing.command
     run.tick(now)
+    assert.equal(job.elapsed,0)
+    assert.equal(job.untilFork,1500)
+    const before = job.queue.slice()
     const wrong = job.queue[0]
     assert.notEqual(job.selected,wrong)
     run.tick(now+=job.untilFork)
-    assert.equal(job.queue.at(-1),wrong)
+    assert.deepEqual(job.queue.slice(0,3),before.slice(1,4))
     assert.equal(job.cleared,0)
     for(let i=0;i<job.total;i++) {
       job.press(90,225)

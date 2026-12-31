@@ -91,51 +91,36 @@ function wall(job: Waste) {
     rect(149,y,25,3,navy)
     rect(149,y+3,25,2,ice)
   }
-  // Steel feed cabinet, inspection slats and progress lamps.
-  frame(-6,58,79,45,steel)
-  rect(0,61,69,4,ice)
-  frame(4,66,63,17,navy)
-  for(let i=0;i<job.total;i++) {
-    const w = Math.floor(56/job.total)
-    const x = 36-Math.floor(w*job.total/2)+i*w
-    rect(x,70,w-2,9,i<job.cleared ? '#7bff7f' : ink)
-    rect(x,70,w-2,2,i<job.cleared ? white : steel)
+  frame(3,51,93,20,steel)
+  frame(6,54,87,14,navy)
+  const w=Math.floor(80/job.total)
+  for(let i=0;i<job.total;i++){
+    const x=50-Math.floor(w*job.total/2)+i*w
+    rect(x,57,w-2,8,i<job.cleared?'#7bff7f':ink)
+    rect(x,57,w-2,2,i<job.cleared?white:steel)
   }
-  for(let x=8;x<64;x+=6) rect(x,88,3,8,navy)
-  for(const x of [5,48]) {
-    rect(x,155,14,53)
-    rect(x+2,155,10,53,steel)
-    rect(x+4,155,3,53,ice)
-    frame(x-3,180,20,9,teal,2)
-  }
-  frame(18,156,25,52,navy)
-  for(let y=160;y<203;y+=7)rect(21,y,19,3,steel)
-  // Yellow hazard tape on the loading throat.
-  rect(0,99,67,8)
-  for(let i=0;i<5;i++)for(let j=0;j<5;j++)rect(3+13*i+j,101+j,7,1,gold)
 }
 
 function branchY(job:Waste,i:number) {
   return Math.round(72 + i * 113 / (job.routes - 1))
 }
 
-function chutes(job: Waste, time: number) {
-  // Draw the active rail last so it remains continuous across the fork.
+function railY(end:number,dx:number) {
+  return Math.round(91+(end-91)*Math.min(1,dx/36))
+}
+
+function chutes(job:Waste) {
   for(let n=0;n<job.routes;n++) {
     const id=(1+job.selected+n)%job.routes, active=id===job.selected
     const end=branchY(job,id)
-    for(const pad of [10,8,5]) {
-      const c=pad===10?ink:pad===8?(active?white:steel):(active?paint[id]:navy)
-      for(let dx=0;dx<67;dx++) {
-        const y=Math.round(128+(end-128)*Math.min(1,dx/54))
-        rect(76+dx,y-pad,1,pad*2,c)
-      }
+    for(const pad of [8,6,4]) {
+      const c=pad===8?ink:pad===6?(active?white:steel):(active?paint[id]:navy)
+      for(let dx=0;dx<46;dx++)
+        rect(98+dx-3,railY(end,dx)-pad,7,pad*2,c)
     }
     if(active) {
-      for(let x=14+Math.floor(time/32)%18;x<58;x+=18){
-        const y=Math.round(128+(end-128)*Math.min(1,x/54))
-        rect(75+x,y-1,3,3,white)
-      }
+      for(let x=12+Math.floor(job.elapsed/45)%12;x<40;x+=12)
+        rect(97+x,railY(end,x)-1,3,3,white)
     }
     frame(136,end-16,50,32,active?white:navy,6)
     frame(140,end-12,42,24,shade[id])
@@ -146,32 +131,58 @@ function chutes(job: Waste, time: number) {
   }
 }
 
-function belt(job:Waste, time:number) {
-  frame(-8,140,95,21,navy)
-  rect(0,142,83,3,ice)
-  for(let x=-12;x<76;x+=12) {
-    const center=x+Math.floor(time*34/job.interval)%12
-    pill(center-4,146,9,10,4,ink)
-    pill(center-3,147,7,7,3,steel)
-    rect(center-2,148,4,2,ice)
+// Distance measured backwards from the switch. Cargo stays upright on bends.
+const path=[[98,91],[20,91],[20,139],[76,139],[76,184],[-18,184]]
+const track:{x:number,y:number,vertical:boolean}[]=[]
+for(let i=1;i<path.length;i++){
+  const [x,y]=path[i-1], [a,b]=path[i]
+  const dx=Math.sign(a-x), dy=Math.sign(b-y)
+  for(let d=0;d<Math.abs(a-x)+Math.abs(b-y);d++)
+    track.push({x:x+d*dx,y:y+d*dy,vertical:!!dy})
+}
+
+function belt(job:Waste, resultTime:number) {
+  for(const [r,c] of [[17,ink],[15,steel],[13,navy]] as const){
+    path.forEach(([x,y],i)=>{
+      if(i){
+        const [a,b]=path[i-1]
+        rect(Math.min(a,x)-r,Math.min(b,y)-r,Math.abs(x-a)+2*r,Math.abs(y-b)+2*r,c)
+      }
+    })
   }
-  frame(60,112,32,33,paint[job.selected],10)
-  pill(64,116,24,25,8,navy)
-  const gap=Math.min(34,job.interval/30)
-  job.queue.slice(0,4).forEach((id,i)=>{
-    const x=Math.round(76-gap*(job.untilFork/job.interval+i))
-    if(x>=-14)load(x,126,id)
-  })
+  const gap=76
+  const offset=Math.round(gap*job.untilFork/job.interval)
+  for(let i=offset%19;i<track.length;i+=19){
+    const {x,y,vertical}=track[i]
+    if(vertical)rect(x-11,y,22,2,'#565687')
+    else rect(x,y-11,2,22,'#565687')
+  }
+  for(const [x,y,dx,dy] of [[48,184,1,0],[76,162,0,-1],[48,139,-1,0],[20,115,0,-1],[54,91,1,0]]){
+    for(let i=-4;i<=4;i++){
+      const d=2-Math.abs(i)
+      rect(x+dx*d+dy*i,y+dy*d+dx*i,3,3,ice)
+    }
+  }
+  frame(83,76,30,30,paint[job.selected],8)
+  pill(87,80,22,22,6,navy)
+  for(let i=0;i<5;i++){
+    const p=track[offset+i*gap]
+    if(p)load(p.x,p.y,job.queue[i])
+  }
   const last=job.last
-  if(last && last.age<520) {
-    const t=Math.min(1,last.age/360)
-    const end=branchY(job,last.route)
-    if(t<1)load(Math.round(76+68*t),Math.round(128+Math.min(1,t*1.25)*(end-128)),last.item)
-    else if(last.item===last.route)star(143,end,6)
+  if(!last)return
+  const age=last.age+resultTime, end=branchY(job,last.route)
+  if(age<300){
+    const dx=Math.round(age*46/300)
+    load(98+dx,railY(end,dx),last.item)
+  }else if(age<600){
+    if(last.item===last.route)star(143,end,6)
     else {
-      for(let i=-6;i<=6;i++) {
-        rect(141+i,end+i-1,4,4,'#ff4859')
-        rect(141+i,end-i-1,4,4,'#ff4859')
+      const radius=4+Math.floor((age-300)/22)
+      if(age<400)star(143,end,8)
+      for(let i=0;i<8;i++){
+        const angle=i*Math.PI/4
+        rect(141+Math.round(radius*Math.cos(angle)),end-2+Math.round(radius*Math.sin(angle)),4,4,i%2?paint[last.item]:'#ff4859')
       }
     }
   }
@@ -229,7 +240,7 @@ function lever(job: Waste) {
 
 export function drawWaste(job: Waste,time: number) {
   wall(job)
-  chutes(job,time)
+  chutes(job)
   belt(job,time)
   lever(job)
 }

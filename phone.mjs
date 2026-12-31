@@ -208,9 +208,9 @@ try {
     await skip('waste')
     const routes = Math.min(4, tier+2)
     const order = [1,0,...Array.from({length:routes-2},(_,i)=>i+2),0,1,2,3]
-    for(let i=0;i<[4,5,6,8][tier];i++){
+    for(let i=0;i<[4,5,6,7][tier];i++){
       await page.touchscreen.tap(360,4*Math.round(225+75*order[i]/(routes-1)))
-      await clock.fastForward(i ? [1430,1170,980,820][tier] : 1800)
+      await clock.fastForward(i ? [1650,1400,1170,1020][tier] : 1500)
     }
     await phase('result')
     await clock.fastForward(timing.success)

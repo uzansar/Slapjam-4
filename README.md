@@ -20,7 +20,7 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 5184 --strictPort
 8. PUT IT OUT! Hold on a flame to spray foam. Sweep across the copier until every flame is out.
 9. FEED ACCOUNTING! Flick the item in the middle up over the partition. A short throw goes back in the queue.
 10. STABILIZE THE BLACK HOLE! Tap the four shape buttons in the order shown above the black hole. Mistakes lock input for 300 ms and leave completed lights on.
-11. SORT THE WASTE! Tap a stop or drag the lever to match the next item’s colour and symbol. Mistakes return to the belt.
+11. SORT THE WASTE! Tap a stop or drag the lever to match the next item’s colour and symbol. Misrouted loads burst. Keep sorting fresh loads to fill the green lights.
 12. REPEL THE INVASION! Steer the crosshair with the pad, arrows or WASD. Fire with the red button or Space when the crosshair turns gold.
 13. Each completed job earns one point. Only timeouts count against you. The third timeout ends employment. Choose REAPPLY FOR INTERNSHIP to start a fresh run.
 

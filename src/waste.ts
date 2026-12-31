@@ -9,19 +9,27 @@ export class Waste implements Job {
   selected = 0
   cleared = 0
   held = false
-  untilFork = 1800
+  elapsed = 0
+  untilFork = 1500
+  private readonly random: () => number
   last: { item: number, route: number, age: number } | undefined
 
   constructor(tier: number, random: () => number) {
     this.routes = [2, 3, 4, 4][tier]
-    this.total = [4, 5, 6, 8][tier]
-    this.interval = [1430, 1170, 980, 820][tier]
+    this.total = [4, 5, 6, 7][tier]
+    this.interval = [1650, 1400, 1170, 1020][tier]
     this.selected = Math.floor(random() * this.routes)
+    this.random = random
+    this.refill()
+  }
+
+  private refill() {
+    const random = this.random
     // Draw every material once per bag. Repeated pairs are fine, but the
     // first load must require a switch, even if the player never touches it.
-    while (this.queue.length < this.total) {
+    while (this.queue.length < 11) {
       const bag = Array.from({ length: this.routes }, (_, i) => i)
-      while (bag.length && this.queue.length < this.total) {
+      while (bag.length) {
         const first = !this.queue.length
         const pick = first ? (this.selected + 1 + Math.floor(random() * (bag.length - 1))) % bag.length
                            : Math.floor(random() * bag.length)
@@ -46,17 +54,23 @@ export class Waste implements Job {
   }
 
   get finishIn() {
-    return this.queue.length === 1 && this.queue[0] === this.selected ? this.untilFork : Infinity
+    // Cover every fork in a ten-second shift, even after a delayed frame.
+    let needed = this.total - this.cleared
+    for (const [i, item] of this.queue.entries()) {
+      if (item === this.selected && --needed === 0) return this.untilFork + i * this.interval
+    }
+    return Infinity
   }
 
   advance(ms: number) {
+    this.elapsed += ms
     if (this.last) this.last.age += ms
     this.untilFork -= ms
-    while (this.queue.length && this.untilFork <= 0) {
+    while (this.cleared < this.total && this.untilFork <= 0) {
       const item = this.queue.shift()!
       this.last = { item, route: this.selected, age: -this.untilFork }
       if (this.selected === item) this.cleared++
-      else this.queue.push(item)
+      this.refill()
       this.untilFork += this.interval
     }
   }

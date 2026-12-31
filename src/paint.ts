@@ -255,7 +255,7 @@ export function draw(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamste
   ctx.clearRect(0, 0, 180, 320)
   const job = run.job
   const hazard = job.kind === 'fire' || job.kind === 'accounting' || job.kind === 'void' || job.kind === 'waste' || job.kind === 'invasion'
-  if (job.kind === 'waste') drawWaste(job, run.elapsed)
+  if (job.kind === 'waste') drawWaste(job, run.phase === 'result' ? run.elapsed : 0)
   else if (job.kind === 'invasion') drawInvasion(job, run.elapsed)
   else if (hazard) drawHazard(job, run.elapsed)
   if (run.phase === 'end') {
