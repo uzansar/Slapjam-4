@@ -3,7 +3,8 @@
 const games = [
   ['coffee', 'Fill the cup'], ['forms', 'Stamp the forms'], ['phone', 'Connect the phone'],
   ['signal', 'Fix the signal'], ['hamster', 'Catch the hamster'], ['folders', 'File the folders'],
-  ['fire', 'Put it out'], ['accounting', 'Feed Accounting'], ['black-hole', 'Stabilize the black hole']
+  ['fire', 'Put it out'], ['accounting', 'Feed Accounting'], ['black-hole', 'Stabilize the black hole'],
+  ['waste', 'Sort the waste'], ['invasion', 'Repel the invasion']
 ]
 
 export function mount(play: (selection: {job:number, tier:number, dialogue:boolean}) => void) {

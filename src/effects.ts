@@ -36,7 +36,7 @@ export function cycleLevel(key: Channel) {
 const clips = new Map<string, HTMLAudioElement>()
 for (const name of [
   'chatter','accounting-voice','countdown','stamp','tick','success','warning','click',
-  'catch','swish','folder','lock','static','scurry',
+  'laser','catch','swish','folder','lock','static','scurry',
   'pour','siphon','spray','gulp','void-beep','void-err'
 ]) {
   clips.set(name, new Audio('./fx/' + name + '.wav'))
@@ -94,7 +94,7 @@ function chatter(job: Assignment, elapsed: number) {
       play('accounting-voice', 1, 'voices')
       return
     }
-    const rate = job.kind === 'fire' || job.kind === 'phone' ? 1.04 : job.kind === 'hamster' ? .95 : 1
+    const rate = job.kind === 'invasion' || job.kind === 'waste' ? .82 : job.kind === 'fire' || job.kind === 'phone' ? 1.04 : job.kind === 'hamster' ? .95 : 1
     play('chatter', rate, 'voices')
   } else if (phrase >= 0 && elapsed - phrase >= 420 &&
     (job.kind === 'coffee' || job.kind === 'forms' || job.kind === 'folders')) {
@@ -105,6 +105,8 @@ function chatter(job: Assignment, elapsed: number) {
 
 function progress(job: Assignment): string {
   switch (job.kind) {
+    case 'waste': return job.cleared + '/' + job.selected
+    case 'invasion': return String(job.shots)
     case 'forms': return String(job.approved)
     case 'phone': return job.tiles.join(',')
     case 'signal': return String(job.dials.filter(d => d.locked).length)
@@ -124,6 +126,8 @@ function action(job: Assignment) {
   const previous = state
   state = next
   switch (job.kind) {
+    case 'waste': play(previous.split('/')[0] !== String(job.cleared) ? 'lock' : 'click', .9); break
+    case 'invasion': play('laser'); break
     case 'forms': play(job.approved ? 'stamp' : 'swish', 1.23); break
     case 'folders': play('folder'); break
     case 'phone': play('click'); break

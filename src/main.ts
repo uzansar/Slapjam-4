@@ -1,3 +1,5 @@
+import { Invasion } from './invasion'
+import { Waste } from './waste'
 import { soundFrame } from './effects'
 import { finishShift, openPanel } from './desk'
 import { bindRadio, musicLevel, setMusicActive } from './music'
@@ -39,7 +41,7 @@ const menuOutlines = get('menu-outlines') as HTMLImageElement
 
 room.src = officeAssets.frames[0]
 menuOutlines.src = officeAssets.menu
-const portraits = ['manager', 'it', 'it-signal', 'it-fire', 'scientist', 'scientist-void']
+const portraits = ['manager', 'agent', 'it', 'it-signal', 'it-fire', 'scientist', 'scientist-void']
 for (const [id, asset] of Object.entries({
   title: 'title', ...Object.fromEntries(portraits.map(id => [id, id])), machine: 'coffee', paperwork: 'paperwork'
 })) {
@@ -172,6 +174,8 @@ const briefs = {
   signal: ['it-signal','It worked','yesterday.', 'Fix the signal', 'Your contract is experiencing technical difficulties.'],
   fire: ['it-fire','I think we have a slight issue','with the photocopier.', 'Put it out', 'Your employment went up in smoke.'],
   accounting: ['offscreen',"It's lunchtime.",'', 'Feed accounting', 'Accounting has removed you from payroll.'],
+  waste: ['agent','Take out','the trash.', 'Sort the waste', 'You have been classified as hazardous material.'],
+  invasion: ['agent','Clear the','airspace.', 'Repel the invasion', 'Your position has been outsourced to Mars.'],
   void: ['scientist-void',"The black hole's",'acting up.', 'Stabilize the black hole', 'Company no longer exists.'],
   hamster: ['scientist','Who signed','this?', 'Catch the hamster', 'Your position has been filled by the hamster.']
 }
@@ -330,6 +334,8 @@ function start(animate = false) {
       case 'folders': return new Folders(files.draw(5 + 2*tier))
       case 'fire': return new Fire(tier)
       case 'accounting': return new Accounting(tier, timing.play)
+      case 'waste': return new Waste(tier, Math.random)
+      case 'invasion': return new Invasion(tier, Math.random)
       case 'void': return new VoidTask(tier, Math.random)
     }
   })
@@ -411,7 +417,7 @@ function release(id: number | string | null, cancel: boolean) {
   if (owner === null || owner !== id || !run) return
   owner = null
   const now = performance.now()
-  if (run.job.kind === 'fire') tickAssignment(run, now)
+  if (run.job.kind === 'fire' || run.job.kind === 'waste') tickAssignment(run, now)
   run.release(now, cancel)
   render()
 }
@@ -447,9 +453,33 @@ for (const action of Object.keys(regions) as Control[]) {
   button.onblur = () => { if (typeof owner === 'string') release(owner, true) }
 }
 
+// The cannon accepts separate steering and firing pointers so two thumbs work.
+function cannon(id: number | string, control: 'fire' | number) {
+  if (!run || run.phase !== 'play' || run.job.kind !== 'invasion') return
+  const now = performance.now()
+  run.tick(now)
+  if (run.phase === 'play') {
+    if (control === 'fire') {
+      run.job.fire()
+      run.release(now)
+    } else run.job.steer(id, control)
+  }
+  render()
+}
+const cannonKeys: Record<string, number | 'fire'> = {
+  KeyA: -1, ArrowLeft: -1, KeyD: 1, ArrowRight: 1,
+  KeyW: -2, ArrowUp: -2, KeyS: 2, ArrowDown: 2, Space: 'fire'
+}
 window.addEventListener('keydown', e => {
   if ((e.target as Element).closest?.('#playtest')) return
   if (run?.phase !== 'play') return
+  if (run.job.kind === 'invasion') {
+    if (e.code in cannonKeys) {
+      e.preventDefault()
+      if (!e.repeat) cannon(e.code, cannonKeys[e.code])
+    }
+    return
+  }
   if (run.job.kind === 'phone') return
   const activate = e.code === 'Space' || e.code === 'Enter'
   const arrow = e.code.startsWith('Arrow')
@@ -468,23 +498,41 @@ window.addEventListener('keydown', e => {
     if (document.activeElement === get('siphon')) press('siphon', e.code)
   }
 })
-window.addEventListener('keyup', e => release(e.code, false))
+window.addEventListener('keyup', e => {
+  if (run?.job.kind === 'invasion' && e.code in cannonKeys) cannon(e.code, 0)
+  else release(e.code, false)
+})
 station.oncontextmenu = e => e.preventDefault()
-window.onblur = () => release(owner, true)
-document.onvisibilitychange = () => { if (document.hidden) release(owner, true) }
+function stopInput() {
+  if (run?.job.kind === 'invasion') run.job.stop()
+  release(owner, true)
+}
+window.onblur = stopInput
+document.onvisibilitychange = () => { if (document.hidden) stopInput() }
 
 // Continuous controls share the same logical canvas coordinates and deadline.
 const surface = get('surface')
 function interact(e: PointerEvent, down: boolean) {
-  if (!run || run.phase !== 'play' || (down ? owner !== null : owner !== e.pointerId)) return
+  if (!run || run.phase !== 'play') return
   const job = run.job
   if (job.kind === 'coffee' || job.kind === 'forms' || job.kind === 'phone') return
+  if (job.kind === 'invasion') {
+    if (!down && !surface.hasPointerCapture(e.pointerId)) return
+  } else if (down ? owner !== null : owner !== e.pointerId) return
   const now = performance.now()
   tickAssignment(run, now)
   if (run.phase !== 'play') return render()
   const bounds = station.getBoundingClientRect()
   const x = (e.clientX-bounds.left)*180/bounds.width
   const y = (e.clientY-bounds.top)*320/bounds.height
+  if (job.kind === 'invasion') {
+    if (down && y >= 234 && x >= 100) return cannon(e.pointerId, 'fire')
+    if (down && y < 234) return
+    if (down) surface.setPointerCapture(e.pointerId)
+    const dx = x - 48, dy = y - 275
+    if (x >= 100 || y < 234 || Math.hypot(dx, dy) < 7) return cannon(e.pointerId, 0)
+    return cannon(e.pointerId, Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 2*Math.sign(dy))
+  }
   if (down) {
     if (!job.press(x,y)) return
     owner = e.pointerId
@@ -498,5 +546,12 @@ function interact(e: PointerEvent, down: boolean) {
 }
 surface.onpointerdown = e => { if (e.button === 0) interact(e,true) }
 surface.onpointermove = e => interact(e,false)
-surface.onpointerup = e => { interact(e,false); release(e.pointerId,false) }
-surface.onpointercancel = surface.onlostpointercapture = e => release(e.pointerId,true)
+surface.onpointerup = e => {
+  if (run?.job.kind === 'invasion') return cannon(e.pointerId, 0)
+  interact(e,false)
+  release(e.pointerId,false)
+}
+surface.onpointercancel = surface.onlostpointercapture = e => {
+  if (run?.job.kind === 'invasion') return cannon(e.pointerId, 0)
+  release(e.pointerId,true)
+}

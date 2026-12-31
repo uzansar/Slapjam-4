@@ -1,3 +1,5 @@
+import { drawWaste } from './waste-art'
+import { drawInvasion } from './invasion-art'
 import type { Hazard } from './hazards'
 import { drawHazard } from './hazard-art'
 import type { Folders, Signal, Hamster } from './assignments'
@@ -252,8 +254,10 @@ function taskBanner(y: number, height: number) {
 export function draw(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamster | Hazard>) {
   ctx.clearRect(0, 0, 180, 320)
   const job = run.job
-  const hazard = job.kind === 'fire' || job.kind === 'accounting' || job.kind === 'void'
-  if (hazard) drawHazard(job, run.elapsed)
+  const hazard = job.kind === 'fire' || job.kind === 'accounting' || job.kind === 'void' || job.kind === 'waste' || job.kind === 'invasion'
+  if (job.kind === 'waste') drawWaste(job, run.elapsed)
+  else if (job.kind === 'invasion') drawInvasion(job, run.elapsed)
+  else if (hazard) drawHazard(job, run.elapsed)
   if (run.phase === 'end') {
     if (job.kind === 'hamster') drawHamster(job, 0)
     return
@@ -275,6 +279,8 @@ export function draw(run: Run<Coffee | Forms | Phone | Folders | Signal | Hamste
       const [first, second] = {
         fire: ['PUT IT', 'OUT!'],
         accounting: ['FEED', 'ACCOUNTING!'],
+        waste: ['SORT THE', 'WASTE!'],
+        invasion: ['REPEL THE', 'INVASION!'],
         void: ['STABILIZE', 'THE BLACK HOLE!']
       }[job.kind]
       taskBanner(101, 66)

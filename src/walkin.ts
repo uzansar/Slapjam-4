@@ -78,7 +78,9 @@ const cues: Record<string, Cue> = {
   },
 }
 
-const walkerIds = ['manager', 'it', 'it-signal', 'it-fire', 'scientist-crop']
+cues.agent = { ...cues.manager, targetId: 'agent' }
+
+const walkerIds = ['agent', 'manager', 'it', 'it-signal', 'it-fire', 'scientist-crop']
 const walkClasses = [
   'walk-in-manager',
   'walk-in-it',

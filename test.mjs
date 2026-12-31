@@ -1,3 +1,5 @@
+import { Waste } from './src/waste.ts'
+import { Invasion } from './src/invasion.ts'
 import { createShift, jobs } from './src/progression.ts'
 import { createRecords } from './src/records.ts'
 import { Accounting, Fire, VoidTask, tickAssignment } from './src/hazards.ts'
@@ -469,7 +471,7 @@ test('introduction pacing, cooldowns and independent win tiers across 10000 shif
       assert.ok(!seen.slice(-2).includes(kind))
       assert.ok(!['formsfolders','foldersforms'].includes(seen.at(-1)+kind))
       if (i<19) assert.ok(appearance<3)
-      if (!counts.void) {
+      if (Object.keys(counts).length < jobs.length) {
         assert.ok(appearance<2)
         if(i>=3){
           fresh = appearance ? 0 : fresh+1
@@ -489,8 +491,9 @@ test('introduction pacing, cooldowns and independent win tiers across 10000 shif
     assert.deepEqual(new Set(seen.slice(0,3)),new Set(jobs.slice(0,3)))
     assert.deepEqual(new Set(seen.slice(0,8)),new Set(jobs.slice(0,6)))
     assert.deepEqual(new Set(seen.slice(0,13)),new Set(jobs.slice(0,8)))
-    const index=seen.indexOf('void')
+    const index=seen.findIndex(job => jobs.slice(8).includes(job))
     assert.ok(index>=13 && index<=15)
+    assert.equal(new Set(seen.slice(0,index+5)).size,11)
     slots[index-13]++
   }
   assert.ok(slots.every(n=>n>3100 && n<3600))
@@ -569,4 +572,56 @@ test('internReply rotates approved pools and locks to ellipsis at stage 5', () =
   assert.deepEqual([0,1,2].map(t => internReply(15, t)), ['Fine.', 'Sure.', 'Fine.'])
   assert.deepEqual([0,1,2].map(t => internReply(20, t)), ['Again?', 'Alright...', 'This is normal.'])
   assert.deepEqual([0,1,2].map(t => internReply(25, t)), ['...', '...', '...'])
+})
+
+test('a misrouted load returns and each tier can recover inside ten seconds', () => {
+  for(let tier=0;tier<4;tier++) {
+    const job = new Waste(tier,()=>.8)
+    const run = new Run(0,()=>job)
+    run.tick(0,true)
+    let now=timing.command
+    run.tick(now)
+    const wrong = job.queue[0]
+    assert.notEqual(job.selected,wrong)
+    run.tick(now+=job.untilFork)
+    assert.equal(job.queue.at(-1),wrong)
+    assert.equal(job.cleared,0)
+    for(let i=0;i<job.total;i++) {
+      job.press(90,225)
+      job.move(90,job.stopY(job.queue[0]))
+      run.release(now)
+      now += job.interval
+      tickAssignment(run,i===job.total-1 ? now+3000 : now)
+    }
+    assert.equal(run.score,1)
+    assert.equal(run.strikes,0)
+    assert.equal(job.cleared,job.total)
+  }
+})
+
+test('four-way aim, missed shots, cooldown and all four saucer formations', () => {
+  for(const random of [0,.9]) for(let tier=0;tier<4;tier++){
+    const job=new Invasion(tier,()=>random)
+    assert.equal(job.targets.length,tier+3)
+    job.fire()
+    job.fire()
+    assert.equal(job.shots,1)
+    job.advance(280)
+    let time=280
+    for(const ship of job.targets) {
+      for(const axis of [1,2]){
+        const delta = axis===1 ? ship.homeX-job.aimX : ship.homeY-job.aimY
+        if(Math.abs(delta)<6) continue
+        job.steer('pad',axis*Math.sign(delta))
+        const ms=(Math.abs(delta)-6)/.115
+        job.advance(ms)
+        time+=ms
+        job.stop()
+      }
+      job.fire()
+      assert.equal(ship.alive,false)
+    }
+    assert.ok(time<10000)
+    assert.ok(job.release(false))
+  }
 })

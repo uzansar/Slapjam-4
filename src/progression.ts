@@ -1,5 +1,6 @@
 // IDs are shared with the local picker. Only the normal shift uses this schedule.
-export const jobs = ['coffee','forms','phone','signal','hamster','folders','fire','accounting','void'] as const
+export const jobs = ['coffee','forms','phone','signal','hamster','folders','fire','accounting','void','waste','invasion'] as const
+const earlyJobs = jobs.slice(0,8)
 type Kind = typeof jobs[number]
 
 function allowed(kind: Kind, recent: Kind[]) {
@@ -8,7 +9,7 @@ function allowed(kind: Kind, recent: Kind[]) {
   return !(kind === 'forms' && last === 'folders' || kind === 'folders' && last === 'forms')
 }
 
-// Plan the short introduction before play. Fix the finale slot independently
+// Plan the short introduction before play. Choose the late phase start independently
 // so that the number of legal permutations cannot bias it towards slot 16.
 function opening(random: () => number) {
   const finale = 14 + Math.floor(random() * 3)
@@ -18,20 +19,18 @@ function opening(random: () => number) {
   function fill(newStreak: number, repeatStreak: number): boolean {
     const slot = path.length + 1
     if (slot === finale) {
-      if (seen.size !== 8 || newStreak >= 2) return false
-      path.push('void')
-      return true
+      return seen.size === earlyJobs.length && newStreak < 2
     }
     // All middle jobs debut by 8 and both hazards by 13. Leave room for
     // the remaining introductions if the next choice is a repeat.
-    const limit = slot <= 3 ? 3 : slot <= 8 ? 6 : 8
+    const limit = slot <= 3 ? 3 : slot <= 8 ? 6 : earlyJobs.length
     const deadline = slot <= 3 ? 3 : slot <= 8 ? 8 : 13
     const mustIntroduce = seen.size < limit && limit - seen.size > deadline - slot
-    const choices = jobs.slice(0, limit).filter(kind => {
+    const choices = earlyJobs.slice(0, limit).filter(kind => {
       if (!allowed(kind, path.slice(-2))) return false
       const n = seen.get(kind) ?? 0
       if (n === 0) return slot <= 3 || newStreak < 2
-      const familiar = jobs.indexOf(kind) < (slot <= 8 ? 3 : slot <= 13 ? 6 : 8)
+      const familiar = earlyJobs.indexOf(kind) < (slot <= 8 ? 3 : slot <= 13 ? 6 : earlyJobs.length)
       return familiar && !mustIntroduce && repeatStreak < 3 && n < 2
     })
     while (choices.length) {
@@ -48,6 +47,18 @@ function opening(random: () => number) {
     return false
   }
   if (!fill(0,0)) throw Error('No valid opening')
+  // Shuffle the three emergencies equally. Use familiar jobs between debuts
+  // while any can repeat without a third appearance or breaking cooldown.
+  const late = jobs.slice(8)
+  while (late.length) {
+    path.push(late.splice(Math.floor(random() * late.length),1)[0])
+    if (!late.length) break
+    const pool = earlyJobs.filter(k => seen.get(k) === 1 && allowed(k,path.slice(-2)))
+    if (!pool.length) continue
+    const bridge = pool[Math.floor(random() * pool.length)]
+    path.push(bridge)
+    seen.set(bridge,2)
+  }
   return path
 }
 
@@ -60,7 +71,7 @@ export function createShift(random = Math.random) {
   const count = (kind: Kind) => appearances.get(kind) ?? 0
 
   function choose() {
-    // Keep fourth appearances for slot 20 onwards. After the black hole,
+    // Keep fourth appearances for slot 20 onwards. After all debuts,
     // a less-played job gets better odds without imposing a fixed rotation.
     const pool = jobs.filter(k => allowed(k,recent) && (assigned >= 19 || count(k) < 3))
     const least = Math.min(...pool.map(count))

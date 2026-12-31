@@ -204,17 +204,56 @@ try {
   }
 
   // Follow the game rather than assuming a fixed rotation.
+  const waste = async tier => {
+    await skip('waste')
+    const routes = Math.min(4, tier+2)
+    const order = [1,0,...Array.from({length:routes-2},(_,i)=>i+2),0,1,2,3]
+    for(let i=0;i<[4,5,6,8][tier];i++){
+      await page.touchscreen.tap(360,4*Math.round(225+75*order[i]/(routes-1)))
+      await clock.fastForward(i ? [1430,1170,980,820][tier] : 1800)
+    }
+    await phase('result')
+    await clock.fastForward(timing.success)
+  }
+  const invasion = async tier => {
+    await skip('invasion')
+    const steer = async (key, ms) => {
+      await page.keyboard.down(key)
+      await clock.fastForward(ms)
+      await page.keyboard.up(key)
+    }
+    await page.mouse.move(48*4,252*4)
+    await page.mouse.down()
+    await clock.fastForward(260)
+    await page.touchscreen.tap(560,1100)
+    await page.mouse.up()
+    if (!tier) await snap('invasion-hit')
+    await steer('ArrowDown',530)
+    if(tier===3) await page.keyboard.press('Space')
+    await steer('a',435)
+    await page.touchscreen.tap(560,1100)
+    if(tier>=1) {
+      await steer('ArrowUp',530)
+      await page.keyboard.press('Space')
+    }
+    await steer('d',920)
+    if(tier>=2) await page.keyboard.press('Space')
+    if(tier>=1) await steer('s',530)
+    await page.mouse.click(560,1100)
+    await phase('result')
+    await clock.fastForward(timing.success)
+  }
   const handlers = {
     coffee: async tier => { await skip('coffee'); await pour([4400,5100,5700,6400][tier]) },
     forms: tier => file(4 + tier*2),
     phone: repair, signal, hamster: tier => lab(Math.min(4,2+tier)),
-    folders: tier => folders(5 + tier*2), fire, accounting, void: blackHole
+    folders: tier => folders(5 + tier*2), fire, accounting, void: blackHole, waste, invasion
   }
   const counts = {}
   for (let i = 0; i < 22; i++) {
     const job = await page.getAttribute('#station','data-job')
     if (!i) assert.equal(job,'coffee')
-    const portrait = { signal: 'it-signal', fire: 'it-fire', void: 'scientist-void', hamster: 'scientist', phone: 'it' }[job]
+    const portrait = { waste: 'agent', invasion: 'agent', signal: 'it-signal', fire: 'it-fire', void: 'scientist-void', hamster: 'scientist', phone: 'it' }[job]
     if (portrait) assert.ok(await page.isVisible('#' + portrait))
     if (job === 'signal' && !counts.signal) await snap('signal-request')
     if (job === 'phone' && !counts.phone) await snap('it-request')
@@ -222,7 +261,7 @@ try {
     await handlers[job](Math.min(3,repeat))
     counts[job] = repeat + 1
   }
-  assert.equal(Object.keys(counts).length,9)
+  assert.equal(Object.keys(counts).length,11)
   for (let i=0;i<3;i++) {
     await skip(await page.getAttribute('#station','data-job'))
     await clock.fastForward(timing.play)
@@ -266,7 +305,7 @@ try {
   await phase('play')
   await snap('practice-forms')
   assert.equal(await page.evaluate(()=>localStorage.getItem('company-co.best.v1')),record)
-  console.log('720x1280 touch and mouse run passed, including all nine assignments')
+  console.log('720x1280 touch and mouse run passed, including all eleven assignments')
 } finally {
   await browser.close()
 }

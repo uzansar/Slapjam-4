@@ -192,6 +192,7 @@ canvas {
 }
 
 #it, #it-signal, #it-fire { top: 27%; right: 1.8%; width: 37%; }
+#agent { top: 27%; right: 1.8%; width: 37%; }
 #manager {
   top: var(--manager-top);
   right: var(--manager-right);

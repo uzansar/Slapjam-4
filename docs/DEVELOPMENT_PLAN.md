@@ -1,4 +1,4 @@
-# Current build · nine assignments
+# Current build · eleven assignments
 
 The desk returns between assignments. Give every task ten full playable seconds. Keep the shared score top left, stopwatch centered and HR top right. A completed assignment earns one point. A timeout earns one strike.
 
@@ -6,8 +6,8 @@ The desk returns between assignments. Give every task ten full playable seconds.
 1. Open with coffee. Shuffle paperwork and phone repair into positions 2 and 3.
 2. Assignments 4–8 mix signal, hamster and filing with two distinct returning jobs.
 3. Assignments 9–13 mix fire and Accounting with three distinct returning jobs.
-4. Choose the first black hole uniformly from 14–16. Until then, no third appearances. After the first three jobs, limit streaks to two debuts or three repeats until the black hole.
-5. After the black hole, favour less-played jobs. No fourth appearances until slot 20. No phase announcement screens.
+4. Shuffle waste, invasion and black hole, starting at 14–16. No third appearances before all eleven debut. After the first three jobs, limit streaks to two debuts or three repeats until all eleven debut.
+5. After all debuts, favour less-played jobs. No fourth appearances until slot 20. No phase announcement screens.
 
 Keep two other tasks between repeats. Never place filing and paperwork together. Only a win raises that job’s difficulty. Count all appearances for scheduling. Playtest mode skips scheduling and record updates. Store best score after wins, locally per browser origin. If storage is unavailable, retain records for the page session.
 

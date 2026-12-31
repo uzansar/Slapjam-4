@@ -6,7 +6,7 @@ A portrait browser game for [Slapjam #4](https://itch.io/jam/slapjam-ai-4). Ten 
 
 ![Approved office, coffee station and tired intern concept](docs/references/Office-v1.png)
 
-## Play the nine assignments
+## Play the eleven assignments
 
 Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 5184 --strictPort` and open [the office](http://localhost:5184/).
 
@@ -20,11 +20,13 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev -- --port 5184 --strictPort
 8. PUT IT OUT! Hold on a flame to spray foam. Sweep across the copier until every flame is out.
 9. FEED ACCOUNTING! Flick the item in the middle up over the partition. A short throw goes back in the queue.
 10. STABILIZE THE BLACK HOLE! Tap the four shape buttons in the order shown above the black hole. Mistakes lock input for 300 ms and leave completed lights on.
-11. Each completed job earns one point. Only timeouts count against you. The third timeout ends employment. Choose REAPPLY FOR INTERNSHIP to start a fresh run.
+11. SORT THE WASTE! Tap a stop or drag the lever to match the next item’s colour and symbol. Mistakes return to the belt.
+12. REPEL THE INVASION! Steer the crosshair with the pad, arrows or WASD. Fire with the red button or Space when the crosshair turns gold.
+13. Each completed job earns one point. Only timeouts count against you. The third timeout ends employment. Choose REAPPLY FOR INTERNSHIP to start a fresh run.
 
-Coffee always opens the shift. Other games unlock in shuffled groups, with familiar tasks returning before the black hole arrives at assignment 14–16. No task appears three times before the black hole. Each game levels up on success only. Later shifts favour less-played jobs. Personal best is stored locally for this browser and site. Practice does not affect the record.
+Coffee always opens the shift. Other games unlock in shuffled groups, with familiar tasks returning between debuts. Black hole, waste and invasion arrive in shuffled order starting at assignment 14–16. No task appears three times before all eleven debut. Each game levels up on success only. Later shifts favour less-played jobs. Personal best is stored locally for this browser and site. Practice does not affect the record.
 
-Use touch or mouse for all nine assignments. The desk and next request return between jobs.
+Use touch or mouse for all eleven assignments. The desk and next request return between jobs.
 
 ## Local playtesting
 

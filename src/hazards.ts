@@ -1,3 +1,5 @@
+import type { Waste } from './waste'
+import type { Invasion } from './invasion'
 import type { Job, Run } from './game'
 
 const hotspots = [[49,116], [130,187], [122,88], [49,207], [90,151], [132,137]]
@@ -170,13 +172,13 @@ export class VoidTask implements Job {
   release(cancel: boolean) { return !cancel && this.index === this.sequence.length }
 }
 
-export type Hazard = Fire | Accounting | VoidTask
+export type Hazard = Fire | Accounting | VoidTask | Waste | Invasion
 
 // A held spray or airborne item can finish between frames, even when
 // the next animation frame arrives after the deadline.
 export function tickAssignment<T extends Job>(run: Run<T>, now: number) {
   const job = run.job
-  if (run.phase === 'play' && (job instanceof Fire || job instanceof Accounting)) {
+  if (run.phase === 'play' && ('finishIn' in job && typeof job.finishIn === 'number')) {
     const delay = job.finishIn
     const finish = run.start + run.employed + delay
     if (delay < run.remaining && finish <= now) {
