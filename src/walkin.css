@@ -90,3 +90,32 @@
     transform: translateY(0) scale(1);
   }
 }
+
+.reply-after-manager { animation: reply-after-walkin 1260ms steps(2, end) forwards; }
+.reply-after-it { animation: reply-after-walkin 1320ms steps(2, end) forwards; }
+.reply-after-it-fire { animation: reply-after-walkin 1160ms steps(2, end) forwards; }
+.reply-after-scientist { animation: reply-after-walkin 1200ms steps(2, end) forwards; }
+.reply-after-scientist-void { animation: reply-after-walkin 1120ms steps(2, end) forwards; }
+.reply-after-offscreen { animation: reply-after-offscreen 900ms steps(2, end) forwards; }
+
+@keyframes reply-after-walkin {
+  0%, 84% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(1cqw) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@keyframes reply-after-offscreen {
+  0%, 80% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(1cqw) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}

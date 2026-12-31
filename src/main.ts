@@ -5,6 +5,7 @@ import { vortex } from './hazard-art'
 import { createShift, jobs } from './progression'
 import { createRecords } from './records'
 import { WalkInPlayer, glanceAssets } from './walkin'
+import { internReply, wearAssets, wearFrame, wearStage } from './intern'
 import { IntroPlayer, introAssets } from './intro'
 import { ClockInPlayer, menuProps, officeAssets } from './clockin'
 import { Fire, Accounting, VoidTask, tickAssignment, type Hazard } from './hazards'
@@ -52,6 +53,11 @@ const clockInImages = officeAssets.frames.map(src => {
   return image
 })
 const glanceImages = Object.values(glanceAssets).map(src => {
+  const image = new Image()
+  image.src = src
+  return image
+})
+const wearImages = wearAssets.slice(1).map(src => {
   const image = new Image()
   image.src = src
   return image
@@ -174,6 +180,7 @@ let owner: number | string | null = null
 let frame = 0
 const records = createRecords()
 let newBest = false
+let requestCount = 0
 
 function requestJob(job: Assignment) {
   const forms = job.kind === 'forms'
@@ -222,7 +229,11 @@ function requestJob(job: Assignment) {
   emphasis.style.fontSize = second.length > 17 ? '3.8cqw' : ''
   if (second) speech.replaceChildren(first + (job.kind === 'fire' || job.kind === 'void' ? ' ' : ''), emphasis)
   else speech.replaceChildren(first)
-  walkIn.play(performance.now(), speaker, speech, room, get)
+  const completedTasks = run?.score ?? 0
+  const reply = get('intern-reply')
+  reply.textContent = internReply(completedTasks, requestCount++)
+  reply.dataset.stage = String(wearStage(completedTasks))
+  walkIn.play(performance.now(), speaker, speech, room, get, wearFrame(completedTasks))
   speech.focus({ preventScroll: true })
 }
 
@@ -296,6 +307,7 @@ function start(animate = false) {
   room.src = officeAssets.frames[5]
   request.hidden = false
   newBest = false
+  requestCount = 0
   const next = createShift()
   const papers = new Deck(memos.length)
   const files = new Deck(labels.length)
@@ -337,6 +349,7 @@ Promise.all([
   ...introImages.map(image => image.decode()),
   ...clockInImages.map(image => image.decode()),
   ...glanceImages.map(image => image.decode()),
+  ...wearImages.map(image => image.decode()),
   ...labImages.map(image => image.decode()),
   ...Array.from(document.images).filter(image => image.getAttribute('src')).map(image => image.decode()),
   document.fonts.load('16px "Press Start 2P"')

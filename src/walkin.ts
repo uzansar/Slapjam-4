@@ -8,6 +8,7 @@ type Cue = {
   targetId?: string
   walkClass?: string
   speechClass: string
+  replyClass: string
   blinkAt: number
   turnAt: number
   endPose: string
@@ -18,6 +19,7 @@ const cues: Record<string, Cue> = {
     targetId: 'manager',
     walkClass: 'walk-in-manager',
     speechClass: 'speech-after-manager',
+    replyClass: 'reply-after-manager',
     blinkAt: 200,
     turnAt: 300,
     endPose: officeAssets.frames[5],
@@ -26,6 +28,7 @@ const cues: Record<string, Cue> = {
     targetId: 'it',
     walkClass: 'walk-in-it',
     speechClass: 'speech-after-it',
+    replyClass: 'reply-after-it',
     blinkAt: 220,
     turnAt: 320,
     endPose: officeAssets.frames[5],
@@ -34,6 +37,7 @@ const cues: Record<string, Cue> = {
     targetId: 'it-signal',
     walkClass: 'walk-in-it',
     speechClass: 'speech-after-it',
+    replyClass: 'reply-after-it',
     blinkAt: 220,
     turnAt: 320,
     endPose: officeAssets.frames[5],
@@ -42,6 +46,7 @@ const cues: Record<string, Cue> = {
     targetId: 'it-fire',
     walkClass: 'walk-in-it-fire',
     speechClass: 'speech-after-it-fire',
+    replyClass: 'reply-after-it-fire',
     blinkAt: 160,
     turnAt: 250,
     endPose: officeAssets.frames[5],
@@ -50,6 +55,7 @@ const cues: Record<string, Cue> = {
     targetId: 'scientist-crop',
     walkClass: 'walk-in-scientist',
     speechClass: 'speech-after-scientist',
+    replyClass: 'reply-after-scientist',
     blinkAt: 180,
     turnAt: 270,
     endPose: officeAssets.frames[5],
@@ -58,12 +64,14 @@ const cues: Record<string, Cue> = {
     targetId: 'scientist-crop',
     walkClass: 'walk-in-scientist-void',
     speechClass: 'speech-after-scientist-void',
+    replyClass: 'reply-after-scientist-void',
     blinkAt: 150,
     turnAt: 240,
     endPose: officeAssets.frames[5],
   },
   offscreen: {
     speechClass: 'speech-after-offscreen',
+    replyClass: 'reply-after-offscreen',
     blinkAt: 120,
     turnAt: 220,
     endPose: officeAssets.frames[5],
@@ -86,6 +94,14 @@ const speechClasses = [
   'speech-after-scientist-void',
   'speech-after-offscreen',
 ]
+const replyClasses = [
+  'reply-after-manager',
+  'reply-after-it',
+  'reply-after-it-fire',
+  'reply-after-scientist',
+  'reply-after-scientist-void',
+  'reply-after-offscreen',
+]
 
 export class WalkInPlayer {
   private raf = 0
@@ -93,6 +109,7 @@ export class WalkInPlayer {
   private startAt = 0
   private lastSrc = ''
   private cue: Cue = cues.manager
+  private basePose: string = officeAssets.frames[5]
   private roomEl?: HTMLImageElement
 
   play(
@@ -101,10 +118,12 @@ export class WalkInPlayer {
     speechEl: HTMLElement,
     roomEl: HTMLImageElement,
     getEl: (id: string) => HTMLElement,
+    basePose: string = officeAssets.frames[5],
   ) {
     this.reset(speechEl, getEl)
     const cue = cues[speaker] ?? cues.manager
     this.cue = cue
+    this.basePose = basePose
     if (cue.targetId && cue.walkClass) {
       const target = getEl(cue.targetId)
       void target.offsetWidth
@@ -112,6 +131,14 @@ export class WalkInPlayer {
     }
     void speechEl.offsetWidth
     speechEl.classList.add(cue.speechClass)
+    const replyEl = getEl('intern-reply')
+    void replyEl.offsetWidth
+    replyEl.classList.add(cue.replyClass)
+
+    if (this.basePose !== officeAssets.frames[5]) {
+      roomEl.src = this.basePose
+      return
+    }
 
     this.active = true
     this.startAt = now
@@ -151,5 +178,6 @@ export class WalkInPlayer {
     this.lastSrc = ''
     for (const id of walkerIds) getEl(id).classList.remove(...walkClasses)
     speechEl.classList.remove(...speechClasses)
+    getEl('intern-reply').classList.remove(...replyClasses)
   }
 }

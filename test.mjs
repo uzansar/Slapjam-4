@@ -3,6 +3,7 @@ import { createRecords } from './src/records.ts'
 import { Accounting, Fire, VoidTask, tickAssignment } from './src/hazards.ts'
 import { Deck, Folders, Signal, Hamster } from './src/assignments.ts'
 import { Phone, PhoneDeck, boards } from './src/phone.ts'
+import { internReply, wearFrame, wearStage } from './src/intern.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Run, timing } from './src/game.ts'
@@ -551,4 +552,21 @@ test('local top ten keeps earlier ties and signing only affects the current shif
   assert.equal(person.top.length, 10)
   assert.equal(person.top[0].score, 10)
   assert.deepEqual(person.top.filter(r => r.score === 6).map(r => r.name), ['Max','Ada'])
+})
+
+test('wearStage maps completed tasks to stages 0..5 at 0/5/10/15/20/25+', () => {
+  const cases = [[0,0],[4,0],[5,1],[9,1],[10,2],[14,2],[15,3],[19,3],[20,4],[24,4],[25,5],[40,5]]
+  for (const [done, stage] of cases) assert.equal(wearStage(done), stage)
+  assert.deepEqual(
+    [0,5,10,15,20,25].map(wearFrame),
+    ['./art/office/clockin-5.png','./art/office/wear-1.png','./art/office/wear-2.png','./art/office/wear-3.png','./art/office/wear-4.png','./art/office/wear-5.png']
+  )
+})
+
+test('internReply rotates approved pools and locks to ellipsis at stage 5', () => {
+  assert.deepEqual([0,1,2,3].map(t => internReply(0, t)), ['On it!', 'Right away!', 'Happy to help!', 'On it!'])
+  assert.deepEqual([0,1,2].map(t => internReply(10, t)), ['Okay.', "I'll handle it.", 'Okay.'])
+  assert.deepEqual([0,1,2].map(t => internReply(15, t)), ['Fine.', 'Sure.', 'Fine.'])
+  assert.deepEqual([0,1,2].map(t => internReply(20, t)), ['Again?', 'Alright...', 'This is normal.'])
+  assert.deepEqual([0,1,2].map(t => internReply(25, t)), ['...', '...', '...'])
 })

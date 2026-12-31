@@ -33,7 +33,7 @@ canvas {
   --desk-line: 76.92%;
   --mug-left: 81.73%;
   --mug-top: 74.58%;
-  --bubble-top: 10%;
+  --bubble-top: 7%;
   --tail-left: 77%;
 
   position: relative;
@@ -199,10 +199,16 @@ canvas {
 }
 
 #speech {
-  position: absolute;
   top: var(--bubble-top);
   left: 6%;
   right: 6%;
+}
+
+/* The copier request wraps to three lines. */
+#speech[data-job="fire"] { top: 3%; }
+
+#speech, #intern-reply {
+  position: absolute;
   margin: 0;
   padding: 4cqw 1cqw 3cqw;
   background: #fffef1;
@@ -223,7 +229,7 @@ canvas {
   color: #872960;
 }
 
-#speech::before, #speech::after {
+:is(#speech, #intern-reply)::before, :is(#speech, #intern-reply)::after {
   content: "";
   position: absolute;
   top: 100%;
@@ -235,11 +241,26 @@ canvas {
     75% 75%, 50% 75%, 50% 50%, 25% 50%, 25% 25%, 0 25%);
 }
 
-#speech::after {
+:is(#speech, #intern-reply)::after {
   background: inherit;
   transform: translate(0, -1cqw);
   width: 9cqw;
   height: 7cqw;
+}
+
+#intern-reply {
+  /* Leave the right-hand tail clear and aim the reply at the intern. */
+  --tail-left: calc(50% - 3cqw);
+  top: 23%;
+  left: 35%;
+  transform: translateX(-50%);
+  width: max-content;
+  min-width: 26cqw;
+  padding: 2.5cqw 3cqw 2cqw;
+  font-size: 3.65cqw;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
 }
 
 /* Frame the approved source at (458,414), 250×625 on the 720×1280 office. */
