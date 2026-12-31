@@ -10,7 +10,7 @@ export class Waste implements Job {
   cleared = 0
   held = false
   elapsed = 0
-  untilFork = 1500
+  untilFork = 2000
   private readonly random: () => number
   last: { item: number, route: number, age: number } | undefined
 

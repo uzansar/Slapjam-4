@@ -582,7 +582,7 @@ test('a misrouted load bursts and each tier can recover inside ten seconds', () 
     let now=timing.command
     run.tick(now)
     assert.equal(job.elapsed,0)
-    assert.equal(job.untilFork,1500)
+    assert.equal(job.untilFork,2000)
     const before = job.queue.slice()
     const wrong = job.queue[0]
     assert.notEqual(job.selected,wrong)
